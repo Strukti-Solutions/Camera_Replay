@@ -15,7 +15,7 @@ import { normalizar, sqlNorm } from "./texto-busca";
 export const LIMITE_PUBLICO = 50;
 export const LIMITE_SUGESTOES = 8;
 
-const CAMPOS_BUSCA = ["nome", "endereco_rua", "endereco_bairro", "endereco_cidade", "endereco_uf"];
+export const CAMPOS_BUSCA = ["nome", "endereco_rua", "endereco_bairro", "endereco_cidade", "endereco_uf"];
 // position() mantém % e _ como texto literal. O alvo junta os campos com \n,
 // que o termo (aparado, de uma linha) não atravessa por acaso.
 const ALVO_BUSCA = CAMPOS_BUSCA.map(sqlNorm).join(" || E'\n' || ");

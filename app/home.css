@@ -1,0 +1,1010 @@
+/*
+  Home do jogador (/): abertura com a quadra à noite, painel do dia, quadro de
+  horários e os três passos. A abertura é escura nos dois temas; o resto segue
+  o tema. Cores e medidas vêm dos tokens do globals.css.
+*/
+
+.home {
+  --largura-larga: 74.5rem;
+  --livre: #e3eefb;
+  --livre-borda: #8bb4e4;
+  --risco: rgb(61 94 128 / 0.16);
+  overflow-x: clip;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .home {
+    --livre: #1b3b5c;
+    --livre-borda: #4a759f;
+    --risco: rgb(142 166 190 / 0.17);
+  }
+}
+
+:root[data-tema="escuro"] .home {
+  --livre: #1b3b5c;
+  --livre-borda: #4a759f;
+  --risco: rgb(142 166 190 / 0.17);
+}
+
+.home h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem);
+  letter-spacing: -0.015em;
+}
+
+/* ---------- Abertura ---------- */
+
+.home-abertura {
+  position: relative;
+  background: var(--navy-950);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Topo por cima da cena: as cores do tema escuro, sempre. */
+.topo-sobre {
+  --superficie: transparent;
+  --tinta: #ffffff;
+  --tinta-suave: var(--navy-200);
+  --borda-campo: var(--navy-300);
+  --realce: rgb(255 255 255 / 0.12);
+  --foco: var(--cyan-400);
+  --exibe-simbolo-claro: none;
+  --exibe-simbolo-escuro: block;
+  position: relative;
+  z-index: 2;
+  border-bottom: 0;
+}
+
+.home-texto {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.home-texto h1 {
+  font-size: clamp(2.375rem, 1.35rem + 4vw, 3.875rem);
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+
+.home-texto p {
+  margin-top: 0.875rem;
+  color: var(--navy-200);
+  text-wrap: pretty;
+}
+
+.cena-arte picture,
+.cena-arte img,
+.cena-tela {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cena-arte {
+  position: relative;
+}
+
+.cena-trocou {
+  animation: cena-entra 320ms ease-out;
+}
+
+@keyframes cena-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+.cena-tela {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 240ms;
+}
+
+.cena-tela.cena-pronta {
+  opacity: 1;
+}
+
+.cena-etiqueta {
+  position: absolute;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px var(--navy-950), 0 0 2px var(--navy-950);
+}
+
+.cena-etiqueta-esquerda {
+  translate: calc(-100% - 12px) -100%;
+}
+
+.cena-etiqueta-direita {
+  translate: 12px -100%;
+}
+
+.cena-etiqueta-botao {
+  translate: 34px -50%;
+}
+
+.cena-pausa {
+  position: absolute;
+  z-index: 2;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(8 18 29 / 0.6);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.cena-pausa:hover {
+  background: var(--navy-800);
+}
+
+.cena-pausa:focus-visible {
+  outline-color: var(--cyan-400);
+}
+
+/* Celular e tablet em pé: texto em cima, cena embaixo. */
+@media (max-width: 55.99rem) {
+  .home-abertura {
+    display: grid;
+    grid-template-rows: auto auto auto;
+  }
+
+  .topo-sobre {
+    order: 0;
+  }
+
+  .home-texto {
+    order: 1;
+    padding-top: 1rem;
+  }
+
+  .cena {
+    order: 2;
+    position: relative;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+  }
+
+  .cena-arte {
+    aspect-ratio: 390 / 310;
+  }
+
+  /* O clarão dos refletores não termina numa linha reta sob o texto. */
+  .cena-arte img {
+    mask-image: linear-gradient(transparent, #000 7%);
+  }
+
+  .cena-so-larga {
+    display: none;
+  }
+
+  .cena-etiqueta {
+    font-size: 0.8125rem;
+  }
+
+  .cena-etiqueta-esquerda {
+    translate: calc(-100% - 8px) -100%;
+  }
+
+  .cena-etiqueta-direita {
+    translate: 8px -100%;
+  }
+
+  .cena-pausa {
+    bottom: 2rem;
+  }
+}
+
+/* Celular: só "Entrar" no topo, para caber numa linha; a conta se cria de lá. */
+@media (max-width: 30rem) {
+  .topo-sobre .topo-botao-destaque {
+    display: none;
+  }
+
+  /* Sem conta há um botão só; com conta são quatro, e aí ele desce como nas outras telas. */
+  .topo-sobre .topo-acoes:not(:has(form)) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+}
+
+/* Entre o celular e o computador a cena não chega às bordas: some nelas. */
+@media (min-width: 34rem) and (max-width: 55.99rem) {
+  .cena-arte {
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+}
+
+/* Computador: a cena ocupa a abertura inteira, atrás do topo e do texto. */
+@media (min-width: 56rem) {
+  .home-abertura {
+    --alta: clamp(40rem, 45.46vw, 45.5rem);
+    height: var(--alta);
+  }
+
+  .cena {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Sempre na proporção da imagem e cobrindo a largura; o que sobra é cortado
+     mais do lado escuro (do texto) que do lado do gol. */
+  .cena-arte {
+    position: absolute;
+    top: 0;
+    left: 72%;
+    height: 100%;
+    aspect-ratio: 2.2;
+    transform: translateX(-72%);
+  }
+
+  .cena-so-alta {
+    display: none;
+  }
+
+  .home-texto {
+    padding-top: 5.25rem;
+  }
+
+  .home-texto h1,
+  .home-texto p {
+    max-width: 30.5rem;
+  }
+
+  .home-texto h1 {
+    max-width: 28rem;
+  }
+
+  .home-texto p {
+    max-width: 23.5rem;
+    margin-top: 1.25rem;
+    font-size: 1.1875rem;
+  }
+
+  .cena-pausa {
+    bottom: 6.25rem;
+    right: 1.5rem;
+  }
+}
+
+/* Tela mais larga que a imagem: as pontas somem no escuro. */
+@media (min-width: 100.2rem) {
+  .cena-arte {
+    left: 50%;
+    transform: translateX(-50%);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cena-trocou {
+    animation: none;
+  }
+}
+
+/* ---------- Painel: dia, busca e filtros ---------- */
+
+.home-painel {
+  position: relative;
+  z-index: 3;
+  margin-top: -5.25rem;
+  padding: 1.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+.home-painel .ok-form {
+  margin-bottom: 1rem;
+}
+
+.home-painel-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.875rem 1.5rem;
+}
+
+.home-painel .escolha-busca {
+  flex: 0 1 27rem;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.home-painel .escolha-busca .campo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-painel .escolha-busca input {
+  background: var(--fundo);
+}
+
+.home-busca-feita {
+  margin-top: 0.75rem;
+  color: var(--tinta-suave);
+  overflow-wrap: anywhere;
+}
+
+.home-dias,
+.home-chips,
+.home-periodos,
+.qh-linhas,
+.qh-horarios,
+.qh-regua ol,
+.home-passos ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-dias {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+}
+
+.home-dias a {
+  display: block;
+  padding: 0.625rem 0.25rem 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  color: var(--tinta);
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.home-dias a:hover {
+  border-color: var(--borda-campo);
+}
+
+.home-dias span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+
+.home-dias b {
+  display: block;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-dias [aria-current] {
+  background: var(--primario);
+  border-color: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.home-dias [aria-current] span {
+  color: inherit;
+}
+
+.home-filtros {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.125rem;
+}
+
+.home-filtros > nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.home-chips a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.875rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-botao);
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-chips a:hover {
+  border-color: var(--borda-campo);
+}
+
+.home-chips .home-chip-esporte {
+  padding-left: 0.375rem;
+}
+
+.home-chips .qh-miniatura {
+  width: 2.75rem;
+  height: 1.75rem;
+  border-radius: 3px;
+}
+
+.home-chips [aria-current] {
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.home-filtros .mapa-ver {
+  min-height: 2.875rem;
+  white-space: nowrap;
+  border-width: 1px;
+  border-color: var(--borda-campo);
+  font-size: 0.9375rem;
+  background: transparent;
+  color: var(--tinta);
+}
+
+.home-filtros .mapa-ver:hover {
+  background: var(--realce);
+}
+
+/* Listas que rolam de lado cortariam o contorno do foco por fora. */
+.home-dias a:focus-visible,
+.home-chips a:focus-visible,
+.home-periodos a:focus-visible,
+.qh-livre:focus-visible {
+  outline-offset: -3px;
+}
+
+.home-dias [aria-current]:focus-visible,
+.home-periodos [aria-current]:focus-visible,
+.qh-livre[aria-current]:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Com o mapa em tela cheia, o painel (onde ele mora) passa na frente da barra de reserva. */
+html.mapa-tela-cheia .home-painel {
+  z-index: 1001;
+}
+
+/* Quem anda com o Tab não perde o foco atrás da barra de reserva. */
+html:has(.qh-barra-miolo) {
+  scroll-padding-bottom: 6.5rem;
+}
+
+/* ---------- Quadro de horários ---------- */
+
+.home-quadro {
+  margin-top: 1.75rem;
+}
+
+.home-quadro-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.home .home-quadro-cabeca h2 {
+  font-size: 1.375rem;
+}
+
+.home-periodos {
+  display: flex;
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-botao);
+  overflow: hidden;
+}
+
+.home-periodos a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-periodos span {
+  color: var(--tinta-suave);
+  font-weight: 400;
+}
+
+.home-periodos a:hover {
+  background: var(--realce);
+}
+
+.home-periodos [aria-current] {
+  background: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.home-periodos [aria-current] span {
+  color: inherit;
+}
+
+.home-vazio {
+  padding-block: 1.5rem;
+  color: var(--tinta-suave);
+}
+
+.home-limite {
+  margin-top: 1.5rem;
+  color: var(--tinta-suave);
+}
+
+.qh-miniatura {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qh-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.qh-regua,
+.qh-linha {
+  display: grid;
+  grid-template-columns: 20.5rem minmax(0, 1fr);
+  gap: 1.125rem;
+  align-items: center;
+}
+
+.qh-regua {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.625rem 0 0.25rem;
+  background: var(--fundo);
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.qh-regua ol {
+  position: relative;
+  height: 1.4em;
+}
+
+.qh-regua li {
+  position: absolute;
+  padding-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qh-linha {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.qh-quem {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+}
+
+.qh-quem .qh-miniatura {
+  height: 4.125rem;
+  border-radius: 6px;
+}
+
+.qh-quem h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.qh-quem h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.qh-quem h3 a:hover {
+  text-decoration: underline;
+}
+
+.qh-quem p {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.qh-local {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.qh-horarios {
+  position: relative;
+  height: 3.5rem;
+}
+
+.qh-horarios li {
+  position: absolute;
+  inset-block: 0;
+  left: var(--de);
+  width: calc(var(--tam) - 6px);
+}
+
+.qh-livre {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  border: 1px solid var(--livre-borda);
+  border-radius: var(--raio-botao);
+  background: var(--livre);
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.qh-livre b {
+  display: none;
+  font-weight: 600;
+}
+
+.qh-quebrado b {
+  display: block;
+}
+
+.qh-quebrado span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.qh-livre:hover {
+  border-color: var(--link);
+}
+
+.qh-livre[aria-current] {
+  background: var(--primario);
+  border-color: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.qh-ocupado {
+  border-radius: var(--raio-botao);
+  background: repeating-linear-gradient(135deg, var(--risco) 0 5px, transparent 5px 11px);
+}
+
+.qh-lotada {
+  display: none;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.qh-legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.875rem;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+/* Linha com horários curtos demais para a régua: um ao lado do outro, com a hora. */
+@media (min-width: 56rem) {
+  .qh-corrida .qh-horarios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    height: auto;
+  }
+
+  .qh-corrida .qh-horarios li {
+    position: static;
+    width: 5.25rem;
+    height: 3.5rem;
+  }
+
+  .qh-corrida .qh-livre b {
+    display: block;
+  }
+
+  .qh-corrida .qh-ocupado {
+    display: none;
+  }
+
+  .qh-corrida .qh-lotada {
+    display: block;
+    grid-column: 2;
+  }
+}
+
+/* Barra da escolha: presa embaixo enquanto o quadro está na tela. */
+.qh-barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+
+.qh-barra-miolo {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px 12px 0 0;
+  background: var(--navy-950);
+  color: #ffffff;
+}
+
+.qh-barra p {
+  flex: 1;
+  min-width: 0;
+  color: var(--navy-200);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.qh-barra p > span {
+  display: block;
+}
+
+.qh-barra b {
+  display: block;
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.qh-barra strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.qh-barra .botao:focus-visible {
+  outline-color: var(--cyan-400);
+}
+
+/* ---------- Outras arenas e os três passos ---------- */
+
+.home-outras {
+  margin-top: 2.75rem;
+}
+
+.home .home-outras h2 {
+  margin-bottom: 1rem;
+  font-size: 1.375rem;
+}
+
+.home-outras .hm-lista {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
+.home-passos {
+  margin-top: 3.25rem;
+  padding-bottom: 3.75rem;
+}
+
+.home-passos ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin-top: 1.375rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--borda);
+}
+
+.home-passos h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.1875rem;
+}
+
+.home-passos p {
+  color: var(--tinta-suave);
+}
+
+.home-passos em {
+  color: var(--link);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ---------- Celular e tablet em pé ---------- */
+
+@media (max-width: 55.99rem) {
+  .home-painel {
+    margin: -1rem calc(-1 * var(--gutter)) 0;
+    padding: 1.25rem var(--gutter);
+    border-width: 1px 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .home-painel .escolha-busca {
+    flex: 1 1 100%;
+  }
+
+  /* Dias, filtros e horários rolam de lado, até a borda da tela. */
+  .home-dias,
+  .home-chips,
+  .qh-horarios {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .home-dias li {
+    flex: 0 0 4.375rem;
+  }
+
+  .home-chip-replay {
+    order: -1;
+  }
+
+  .home-chips li:first-child {
+    order: -2;
+  }
+
+  .home-filtros {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .home-filtros .mapa-ver {
+    width: 100%;
+  }
+
+  .home-periodos {
+    width: 100%;
+  }
+
+  .home-quadro-cabeca > nav,
+  .home-periodos li {
+    flex: 1;
+  }
+
+  .home-periodos a {
+    display: grid;
+    gap: 0;
+    align-content: center;
+    min-height: 3.25rem;
+    padding-inline: 0.25rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .home-periodos span {
+    font-size: 0.8125rem;
+  }
+
+  .qh-regua,
+  .qh-ocupado,
+  .qh-legenda-riscado {
+    display: none;
+  }
+
+  .qh-linha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 1rem;
+  }
+
+  .qh-quem {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+  }
+
+  .qh-quem .qh-miniatura {
+    height: 3.75rem;
+  }
+
+  .qh-horarios {
+    height: auto;
+    gap: 0.375rem;
+  }
+
+  .qh-horarios li {
+    position: static;
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .qh-horarios .qh-ocupado {
+    display: none;
+  }
+
+  .qh-livre {
+    min-width: 5.25rem;
+    height: 3.625rem;
+    padding-inline: 0.75rem;
+  }
+
+  .qh-livre b {
+    display: block;
+    font-size: 1.0625rem;
+  }
+
+  .qh-livre span {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .qh-lotada {
+    display: block;
+  }
+
+  .qh-barra {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .qh-barra-miolo {
+    gap: 0.75rem;
+    padding: 0.75rem var(--gutter);
+    border-radius: 0;
+  }
+
+  .qh-barra p {
+    font-size: 0.8125rem;
+  }
+
+  .qh-barra b {
+    font-size: 1rem;
+  }
+
+  .qh-barra-dia {
+    display: none;
+  }
+
+  .qh-barra strong {
+    font-size: 1.1875rem;
+  }
+
+  .home-passos ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+/* Entre 896 e 1100 px o nome da quadra cede espaço aos horários. */
+@media (min-width: 56rem) and (max-width: 68.99rem) {
+  .qh-regua,
+  .qh-linha {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .qh-quem {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+
+  .qh-quem .qh-miniatura {
+    height: 3rem;
+  }
+}

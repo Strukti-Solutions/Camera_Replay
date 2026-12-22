@@ -15,7 +15,7 @@ const linkDaArena = (slug: string) => `/a/${encodeURIComponent(slug)}`;
 // JavaScript; com JavaScript, o campo vira um combobox com até 8 sugestões de
 // /api/arenas/sugestoes depois de 2 caracteres. Enter sem sugestão ativa envia
 // o formulário normalmente.
-export function BuscaArenas({ busca, esporte = null }: { busca: string; esporte?: string | null }) {
+export function BuscaArenas({ busca, filtros = {} }: { busca: string; filtros?: Record<string, string> }) {
   const router = useRouter();
   const id = useId();
   const idLista = `${id}-lista`;
@@ -100,10 +100,12 @@ export function BuscaArenas({ busca, esporte = null }: { busca: string; esporte?
 
   return (
     <form action="/" method="get" role="search" className="escolha-busca">
-      {/* Buscar mantém o esporte escolhido nos chips. */}
-      {esporte && <input type="hidden" name="esporte" value={esporte} />}
+      {/* Buscar mantém o dia, o período, o esporte e o replay escolhidos. */}
+      {Object.entries(filtros).map(([nome, valor]) => (
+        <input key={nome} type="hidden" name={nome} value={valor} />
+      ))}
       <div className="campo busca-campo">
-        <label htmlFor={`${id}-busca`}>Arena, bairro, cidade ou esporte</label>
+        <label htmlFor={`${id}-busca`}>Arena, bairro ou cidade</label>
         <input
           id={`${id}-busca`}
           name="busca"
