@@ -7,11 +7,14 @@ export const FUSO = "America/Sao_Paulo";
 
 const SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
+// Um só para o módulo: criar o formatador custa muito mais que usá-lo, e o quadro
+// da home faz milhares destas contas por página.
+const RELOGIO = new Intl.DateTimeFormat("en-CA", {
+  timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
 function partesLocais(agora: Date) {
-  const f = new Intl.DateTimeFormat("en-CA", {
-    timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  });
-  const p = Object.fromEntries(f.formatToParts(agora).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(RELOGIO.formatToParts(agora).map((x) => [x.type, x.value]));
   return { dia: `${p.year}-${p.month}-${p.day}`, hora: Number(p.hour), minuto: Number(p.minute) };
 }
 
@@ -58,9 +61,13 @@ export type HorarioDoDia = { horario: HorarioComId; livre: boolean };
 // `agora`; `livre` é falso se algum período ocupado toca o intervalo do horário.
 export function horariosDoDia(horarios: HorarioComId[], dia: string, agora: Date, ocupados: Periodo[]): HorarioDoDia[] {
   const ds = diaDaSemana(dia);
+  // Dia de 24 h: basta somar os minutos. Se o fuso mudar no meio do dia, conta um a um.
+  const zero = instanteDoMinuto(dia, 0);
+  const inteiro = instanteDoMinuto(dia, 1440) - zero === 86_400_000;
+  const instante = (min: number) => (inteiro ? zero + min * 60_000 : instanteDoMinuto(dia, min));
   return horarios
     .filter((h) => h.diaSemana === ds)
-    .map((h) => ({ h, de: instanteDoMinuto(dia, h.inicio), ate: instanteDoMinuto(dia, h.fim) }))
+    .map((h) => ({ h, de: instante(h.inicio), ate: instante(h.fim) }))
     .filter((x) => x.de > agora.getTime())
     .sort((x, y) => x.h.inicio - y.h.inicio || x.h.id.localeCompare(y.h.id))
     .map((x) => ({

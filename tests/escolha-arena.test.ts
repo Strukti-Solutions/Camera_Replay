@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { hrefHome, lerEsporte, termoDaBusca, textoAPartirDe, textoEncontradas, textoPino } from "../app/escolha-arena";
+import { hrefHome, lerEsporte, termoDaBusca, textoAPartirDe, textoPino } from "../app/escolha-arena";
 
 test("termo da busca vem de ?busca=, aparado e com no máximo 80 caracteres", () => {
   expect(termoDaBusca(undefined)).toBe("");
@@ -38,10 +38,6 @@ test("hrefHome omite o vazio e codifica", () => {
   expect(hrefHome({ busca: "", esporte: null })).toBe("/");
   expect(hrefHome({ esporte: "Beach tennis" })).toBe("/?esporte=Beach+tennis");
   expect(hrefHome({ busca: "a&b", esporte: "Padel" })).toBe("/?busca=a%26b&esporte=Padel");
-});
-
-test("textoEncontradas no singular e no plural", () => {
-  expect(textoEncontradas(0)).toBe("Nenhuma arena encontrada.");
-  expect(textoEncontradas(1)).toBe("1 arena encontrada");
-  expect(textoEncontradas(3)).toBe("3 arenas encontradas");
+  expect(hrefHome({ dia: "2026-12-22", periodo: "noite", replay: true })).toBe("/?dia=2026-12-22&periodo=noite&replay=1");
+  expect(hrefHome({ dia: null, periodo: null, replay: false })).toBe("/");
 });

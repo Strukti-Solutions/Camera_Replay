@@ -58,9 +58,15 @@ function LinkDoCabecalho({ link }: { link: LinkDoTopo }) {
 
 // Topo das telas públicas. `voltar` (já validado) é para onde o jogador volta
 // depois de entrar ou criar a conta.
-export function CabecalhoPublico({ sessao, voltar = null }: { sessao: SessaoJogador | null; voltar?: string | null }) {
+export function CabecalhoPublico({
+  sessao, voltar = null, sobre = false,
+}: {
+  sessao: SessaoJogador | null;
+  voltar?: string | null;
+  sobre?: boolean;
+}) {
   return (
-    <Topo>
+    <Topo sobre={sobre}>
       <nav className="cabecalho-links" aria-label="Principal">
         {linksDoCabecalhoPublico(sessao !== null, voltar).map((l) => (
           <LinkDoCabecalho key={l.href} link={l} />
