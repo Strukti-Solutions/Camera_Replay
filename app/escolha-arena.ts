@@ -29,15 +29,27 @@ export function textoPino(c: { aPartirDe: number | null }): string {
   return t.endsWith(",00") ? t.slice(0, -3) : t;
 }
 
-export function hrefHome(f: { busca?: string; esporte?: string | null }): string {
-  const q = new URLSearchParams();
-  if (f.busca) q.set("busca", f.busca);
-  if (f.esporte) q.set("esporte", f.esporte);
-  const s = q.toString();
-  return s ? `/?${s}` : "/";
+export type FiltrosDaHome = {
+  busca?: string;
+  esporte?: string | null;
+  dia?: string | null;
+  periodo?: string | null;
+  replay?: boolean;
+};
+
+// Só o que foi escolhido, na forma da URL.
+export function parametrosDaHome(f: FiltrosDaHome): Record<string, string> {
+  return {
+    ...(f.busca && { busca: f.busca }),
+    ...(f.esporte && { esporte: f.esporte }),
+    ...(f.dia && { dia: f.dia }),
+    ...(f.periodo && { periodo: f.periodo }),
+    ...(f.replay && { replay: "1" }),
+  };
 }
 
-export function textoEncontradas(n: number): string {
-  if (n === 0) return "Nenhuma arena encontrada.";
-  return n === 1 ? "1 arena encontrada" : `${n} arenas encontradas`;
+export function hrefHome(f: FiltrosDaHome): string {
+  const q = new URLSearchParams(parametrosDaHome(f));
+  const s = q.toString();
+  return s ? `/?${s}` : "/";
 }

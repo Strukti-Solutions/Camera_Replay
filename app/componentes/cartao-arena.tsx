@@ -3,13 +3,12 @@ import type { CartaoArena } from "@/app/lib/arenas-publicas";
 import { FaixaDeFotos } from "./faixa-de-fotos";
 
 // Card de uma arena na home. O nome é o link; o resto do card (menos a faixa
-// de fotos, que precisa rolar) também leva à arena. `data-arena` liga o card ao
-// pino do mapa.
+// de fotos, que precisa rolar) também leva à arena.
 export function CartaoDaArena({ arena }: { arena: CartaoArena }) {
   const href = `/a/${encodeURIComponent(arena.slug)}`;
   const local = arena.bairro ?? arena.cidade;
   return (
-    <li className="hm-cartao" data-arena={arena.slug}>
+    <li className="hm-cartao">
       <FaixaDeFotos fotos={arena.fotos} nome={arena.nome} />
       <div className="hm-info">
         <h3>
