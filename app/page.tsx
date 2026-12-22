@@ -257,7 +257,7 @@ export default async function Home({ searchParams }: Props) {
             <li>
               <h3>Assista em Minhas reservas</h3>
               <p>
-                Baixe ou compartilhe. O vídeo fica por <em>7 dias</em>.
+                Baixe o vídeo do lance. Ele fica por até <em>3 dias</em>.
               </p>
             </li>
           </ol>
