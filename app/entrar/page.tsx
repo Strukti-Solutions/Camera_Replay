@@ -29,7 +29,7 @@ export default async function PaginaEntrar({ searchParams }: Props) {
   const criarConta = voltar ? `/criar-conta?voltar=${encodeURIComponent(voltar)}` : "/criar-conta";
   return (
     <>
-      <Topo />
+      <Topo fixo />
       <main className="miolo entrar">
         <LinkVoltar href="/" />
         <h1>Entrar</h1>

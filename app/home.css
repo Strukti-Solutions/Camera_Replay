@@ -38,6 +38,7 @@
   background: var(--navy-950);
   color: #ffffff;
   overflow: hidden;
+  padding-top: var(--topo-altura);
 }
 
 /* Topo por cima da cena: as cores do tema escuro, sempre. */
@@ -50,9 +51,26 @@
   --foco: var(--cyan-400);
   --exibe-simbolo-claro: none;
   --exibe-simbolo-escuro: block;
-  position: relative;
-  z-index: 2;
   border-bottom: 0;
+  /* A abertura sobe para trás da barra. */
+  margin-bottom: calc(-1 * var(--topo-altura));
+  background: rgb(8 18 29 / 0.94);
+}
+
+/* Transparente no alto da página, escura depois de rolar. Navegador sem
+   animação por rolagem fica com a barra escura, que é a cor da abertura. */
+@supports (animation-timeline: scroll()) {
+  .topo-sobre {
+    animation: topo-escurece linear both;
+    animation-timeline: scroll();
+    animation-range: 0 5rem;
+  }
+}
+
+@keyframes topo-escurece {
+  from {
+    background: transparent;
+  }
 }
 
 .home-texto {
@@ -155,11 +173,6 @@
 @media (max-width: 55.99rem) {
   .home-abertura {
     display: grid;
-    grid-template-rows: auto auto auto;
-  }
-
-  .topo-sobre {
-    order: 0;
   }
 
   .home-texto {
@@ -201,20 +214,6 @@
 
   .cena-pausa {
     bottom: 2rem;
-  }
-}
-
-/* Celular: só "Entrar" no topo, para caber numa linha; a conta se cria de lá. */
-@media (max-width: 30rem) {
-  .topo-sobre .topo-botao-destaque {
-    display: none;
-  }
-
-  /* Sem conta há um botão só; com conta são quatro, e aí ele desce como nas outras telas. */
-  .topo-sobre .topo-acoes:not(:has(form)) {
-    grid-column: 2;
-    grid-row: 1;
-    justify-content: flex-end;
   }
 }
 
@@ -578,7 +577,7 @@ html:has(.qh-barra-miolo) {
 
 .qh-regua {
   position: sticky;
-  top: 0;
+  top: var(--topo-altura);
   z-index: 2;
   padding: 0.625rem 0 0.25rem;
   background: var(--fundo);

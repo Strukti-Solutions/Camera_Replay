@@ -4053,3 +4053,87 @@ a.ar-quadra:focus-visible {
   color: var(--perigo);
   font-weight: 600;
 }
+
+/* ---------- Topo fixo (telas do jogador) ---------- */
+/* (No fim do arquivo para vencer as regras do topo no celular.) */
+
+:root {
+  --topo-altura: 4rem;
+}
+
+/* Acima das setas do carrossel (200) e abaixo do mapa em tela cheia (1000). */
+.topo-fixo {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+}
+
+/* Sempre uma linha: a barra fica o tempo todo na tela. */
+.topo-fixo .topo-miolo {
+  display: flex;
+  flex-wrap: nowrap;
+  min-height: var(--topo-altura);
+  padding-block: 0;
+}
+
+.topo-fixo .topo-acoes,
+.topo-fixo .cabecalho-links {
+  flex-wrap: nowrap;
+}
+
+.topo-fixo .topo-acoes {
+  margin-left: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+.topo-fixo .marca-replay {
+  flex: none;
+}
+
+/* Âncoras e foco do teclado param abaixo da barra, não atrás dela. */
+html:has(.topo-fixo) {
+  scroll-padding-top: calc(var(--topo-altura) + 0.5rem);
+}
+
+@media (min-width: 56rem) {
+  .arena-publica .ar-palco {
+    top: calc(var(--topo-altura) + 1rem);
+  }
+}
+
+@media (max-width: 48rem) {
+  /* A marca já leva à busca, e "Sair" está em Minha conta. */
+  .topo-fixo .topo-botao[href="/"],
+  .topo-fixo .cabecalho-links form {
+    display: none;
+  }
+
+  .topo-fixo .topo-texto-longo {
+    display: none;
+  }
+
+  .topo-fixo .topo-texto-curto {
+    display: inline;
+  }
+
+  .topo-fixo .topo-miolo {
+    gap: 0 0.5rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  /* Sem conta, só "Entrar": a tela de entrar leva a criar conta. */
+  .topo-fixo .topo-botao-destaque,
+  .topo-fixo .topo-miolo:has(form) .marca-replay-strukti {
+    display: none;
+  }
+
+  .topo-fixo .topo-botao:not(.topo-botao-icone) {
+    padding-inline: 0.875rem;
+  }
+}
+
+.conta-sair {
+  margin-bottom: 2rem;
+}

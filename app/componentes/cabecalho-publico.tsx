@@ -66,7 +66,7 @@ export function CabecalhoPublico({
   sobre?: boolean;
 }) {
   return (
-    <Topo sobre={sobre}>
+    <Topo fixo sobre={sobre}>
       <nav className="cabecalho-links" aria-label="Principal">
         {linksDoCabecalhoPublico(sessao !== null, voltar).map((l) => (
           <LinkDoCabecalho key={l.href} link={l} />

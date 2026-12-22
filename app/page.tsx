@@ -99,9 +99,9 @@ export default async function Home({ searchParams }: Props) {
 
   return (
     <div className="home">
+      <CabecalhoPublico sessao={sessao} sobre />
       <div className="home-abertura">
         <CenaDaQuadra tipo={tipoDeQuadra(esporte ?? "")} />
-        <CabecalhoPublico sessao={sessao} sobre />
         <div className="miolo-largo home-texto">
           <h1>Aperte o botão e leve o lance</h1>
           <p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CabecalhoPublico } from "@/app/componentes/cabecalho-publico";
 import { LinkVoltar } from "@/app/componentes/voltar";
+import { sairJogadorAction } from "@/app/jogador/actions";
 import { exigirJogador } from "@/app/jogador/sessao-jogador";
 import { FormularioApagar, FormularioNome, FormularioSenha } from "./formularios";
 
@@ -21,6 +22,12 @@ export default async function MinhaConta() {
         <LinkVoltar href="/minhas-reservas" />
         <h1>Minha conta</h1>
         <p className="entrar-dica">{sessao.email}</p>
+        {/* No celular o topo não tem "Sair": é por aqui. */}
+        <form action={sairJogadorAction} className="conta-sair">
+          <button type="submit" className="botao">
+            Sair
+          </button>
+        </form>
         <section className="conta-bloco">
           <h2>Nome</h2>
           <FormularioNome nome={sessao.nome} />
