@@ -9,9 +9,11 @@ import { reservarFoto } from "../app/lib/fotos";
 import { novoBanco } from "./db";
 import { criarArena, criarBotao, criarCamera, criarHorariosDeHora, criarQuadra } from "./fixtures";
 
-// Segunda, 09/11/2026, 10h em São Paulo. Reservas em 10/11 (terça).
-const AGORA = new Date("2026-11-09T10:00:00-03:00");
-const DIA = "2026-11-10";
+// Segunda, 09/11/2099, 10h em São Paulo. Reservas em 10/11 (terça).
+// O ano é 2099 porque parte das regras compara com o now() do banco, que é o relógio
+// real: uma data próxima vence e quebra o teste. 2099 tem o mesmo calendário de 2026.
+const AGORA = new Date("2099-11-09T10:00:00-03:00");
+const DIA = "2099-11-10";
 const SENHA = "senha-boa-1";
 const h = (hora: number, dia = DIA) => new Date(`${dia}T${String(hora).padStart(2, "0")}:00:00-03:00`);
 
@@ -84,10 +86,10 @@ test("recusa qtd demais, início passado, dia fora da janela, quadra sem horári
   expect(await tentar({ quadraId: quadra.id, dia: DIA, inicio: 18 * 60, qtd: 3 })).toEqual(recusa); // 20h ocupada
   expect(await tentar({ quadraId: quadra.id, dia: DIA, inicio: 8 * 60, qtd: 5 })).toEqual(recusa); // qtd acima de 4
   expect(await tentar({ quadraId: quadra.id, dia: DIA, inicio: 22 * 60, qtd: 2 })).toEqual(recusa); // 23h não é horário
-  expect(await tentar({ quadraId: quadra.id, dia: "2026-11-09", inicio: 9 * 60, qtd: 1 })).toEqual(recusa); // já passou
-  expect(await tentar({ quadraId: quadra.id, dia: "2026-11-09", inicio: 10 * 60, qtd: 1 })).toEqual(recusa); // hora corrente
-  expect(await tentar({ quadraId: quadra.id, dia: "2026-12-20", inicio: 18 * 60, qtd: 1 })).toEqual(recusa); // além de 30 dias
-  expect(await tentar({ quadraId: quadra.id, dia: "2026-11-08", inicio: 18 * 60, qtd: 1 })).toEqual(recusa); // ontem
+  expect(await tentar({ quadraId: quadra.id, dia: "2099-11-09", inicio: 9 * 60, qtd: 1 })).toEqual(recusa); // já passou
+  expect(await tentar({ quadraId: quadra.id, dia: "2099-11-09", inicio: 10 * 60, qtd: 1 })).toEqual(recusa); // hora corrente
+  expect(await tentar({ quadraId: quadra.id, dia: "2099-12-20", inicio: 18 * 60, qtd: 1 })).toEqual(recusa); // além de 30 dias
+  expect(await tentar({ quadraId: quadra.id, dia: "2099-11-08", inicio: 18 * 60, qtd: 1 })).toEqual(recusa); // ontem
   expect(await tentar({ quadraId: quadra.id, dia: "2026-02-30", inicio: 18 * 60, qtd: 1 })).toEqual(recusa);
   expect(await tentar({ quadraId: quadra.id, dia: DIA, inicio: 18 * 60 + 5, qtd: 1 })).toEqual(recusa);
   expect(await tentar({ quadraId: quadra.id, dia: DIA, inicio: 18 * 60, qtd: 0 })).toEqual(recusa);
@@ -117,7 +119,7 @@ test("reserva ocupa e libera ao cancelar", async () => {
   const { arena, quadra, ana } = await base(db);
   const id = await reservar(db, ana, quadra.id, 18, 2);
   expect(await periodosOcupados(db, arena.id, quadra.id, DIA)).toEqual([{ inicio: h(18), fim: h(20) }]);
-  expect(await periodosOcupados(db, arena.id, quadra.id, "2026-11-11")).toEqual([]);
+  expect(await periodosOcupados(db, arena.id, quadra.id, "2099-11-11")).toEqual([]);
   const outra = await criarArena(db, "B");
   expect(await periodosOcupados(db, outra.id, quadra.id, DIA)).toEqual([]);
 
@@ -184,7 +186,7 @@ test("cancelamento do jogador: 24h00 antes aceita, 23h59 recusa, de outro jogado
   const bia = await jogador(db, "Bia");
   const id = await reservar(db, ana, quadra.id, 18, 1); // 10/11 18h
   const id2 = await reservar(db, ana, quadra.id, 8, 1); // 10/11 8h
-  const vespera = (hm: string) => new Date(`2026-11-09T${hm}:00-03:00`);
+  const vespera = (hm: string) => new Date(`2099-11-09T${hm}:00-03:00`);
 
   expect(await cancelarPeloJogador(db, bia, id, vespera("10:00"))).toBe(false);
   expect(await cancelarPeloJogador(db, ana, id, vespera("18:01"))).toBe(false);
@@ -202,7 +204,7 @@ test("dono cancela a qualquer momento e o motivo fica", async () => {
   const outra = await criarArena(db, "B");
   const id = await reservar(db, ana, quadra.id, 18, 1);
   const passada = await reservaPassada(db, arena.id, quadra.id, ana, "2026-10-01");
-  const quaseNaHora = new Date("2026-11-10T17:59:00-03:00");
+  const quaseNaHora = new Date("2099-11-10T17:59:00-03:00");
 
   expect(await cancelarPeloDono(db, outra.id, id, "x", quaseNaHora)).toBe(false);
   expect(await cancelarPeloDono(db, arena.id, id, "x".repeat(121), quaseNaHora)).toBe(false);
@@ -238,15 +240,15 @@ test("bloqueio: sobre reserva recusa, encostado aceita, sem motivo recusa, de ou
   expect(await bloq({}, outra.id)).toMatchObject({ ok: false });
   expect(await bloq({ inicio: 22, fim: 21 })).toMatchObject({ ok: false });
   expect(await bloq({ inicio: 0, fim: 13 })).toMatchObject({ ok: false }); // mais de 12 h
-  expect(await bloq({ dia: "2026-11-09", inicio: 9, fim: 11 })).toMatchObject({ ok: false }); // já começou
-  expect(await bloq({ dia: "2026-12-20" })).toMatchObject({ ok: false });
+  expect(await bloq({ dia: "2099-11-09", inicio: 9, fim: 11 })).toMatchObject({ ok: false }); // já começou
+  expect(await bloq({ dia: "2099-12-20" })).toMatchObject({ ok: false });
   expect(await contar(db)).toBe(1);
 
   expect(await bloq({ motivo: "  Telefone — João " })).toEqual({ ok: true }); // encostado em 20h
   expect(await bloq({ inicio: 23, fim: 24, motivo: "Manutenção" })).toEqual({ ok: true }); // fora da tabela pode
   const b = await db.query("select tipo, situacao, jogador_id, motivo, inicio, fim, total_centavos from reservas where tipo = 'bloqueio' order by inicio");
   expect(b.rows[0]).toEqual({ tipo: "bloqueio", situacao: "confirmada", jogador_id: null, motivo: "Telefone — João", inicio: h(20), fim: h(22), total_centavos: null });
-  expect(b.rows[1].fim).toEqual(new Date("2026-11-11T00:00:00-03:00"));
+  expect(b.rows[1].fim).toEqual(new Date("2099-11-11T00:00:00-03:00"));
 
   // reserva sobre bloqueio recusa; dono remove o bloqueio e o horário volta
   expect(await criarReserva(db, ana, { quadraId: quadra.id, dia: DIA, inicio: 21 * 60, qtd: 1 }, AGORA))
@@ -295,7 +297,7 @@ test("agenda mostra nome do jogador ou Conta apagada", async () => {
   const fora = await db.query<{ id: string }>(
     `insert into reservas (arena_id, quadra_id, jogador_id, tipo, situacao, inicio, fim, pagamento, total_centavos, taxa_centavos, detalhe)
      values ($1, $2, $3, 'reserva', 'confirmada', $4, $5, 'arena', 1, 0, '[]') returning id`,
-    [arena.id, quadra.id, ana, h(18, "2026-11-20"), h(19, "2026-11-20")]);
+    [arena.id, quadra.id, ana, h(18, "2099-11-20"), h(19, "2099-11-20")]);
 
   const ag = await agendaDaArena(db, arena.id, AGORA, { de: "2026-10-01", ate: DIA });
   expect(ag.map((i) => [i.id === rb ? "rb" : i.id === ra ? "ra" : i.tipo, i.jogador])).toEqual([
@@ -333,12 +335,12 @@ test("lances só do dono da reserva e só na janela", async () => {
   };
   const id = await reservar(db, ana, quadra.id, 18, 2);
   const noInicio = await clipe(h(18));
-  const parcial = await clipe(new Date("2026-11-10T19:59:59-03:00"), { status: "parcial" });
-  await clipe(new Date("2026-11-10T17:59:59-03:00"));
+  const parcial = await clipe(new Date("2099-11-10T19:59:59-03:00"), { status: "parcial" });
+  await clipe(new Date("2099-11-10T17:59:59-03:00"));
   await clipe(h(20));
-  await clipe(new Date("2026-11-10T18:30:00-03:00"), { status: "falhou" });
-  await clipe(new Date("2026-11-10T18:31:00-03:00"), { expira: "-1 minute" });
-  await clipe(new Date("2026-11-10T18:32:00-03:00"), { cam: camOutra.id, bot: botOutra.id });
+  await clipe(new Date("2099-11-10T18:30:00-03:00"), { status: "falhou" });
+  await clipe(new Date("2099-11-10T18:31:00-03:00"), { expira: "-1 minute" });
+  await clipe(new Date("2099-11-10T18:32:00-03:00"), { cam: camOutra.id, bot: botOutra.id });
 
   const r2 = { urlLeitura: vi.fn(async (chave: string) => `https://r2/${chave}`) };
   const lances = await lancesDaReservaDoJogador(db, r2, ana, id);
@@ -407,7 +409,7 @@ test("limite de reservas futuras: 2 por arena e 5 no total; cancelada e passada 
   expect(await criarReserva(db, ana, { quadraId: outras[2].id, dia: DIA, inicio: 8 * 60, qtd: 1 }, AGORA))
     .toEqual({ ok: false, erro: MSG_LIMITE });
   // depois do jogo, a reserva deixa de contar
-  const depois = new Date("2026-11-10T21:00:00-03:00");
+  const depois = new Date("2099-11-10T21:00:00-03:00");
   expect((await criarReserva(db, ana, { quadraId: outras[2].id, dia: DIA, inicio: 22 * 60, qtd: 1 }, depois)).ok).toBe(true);
 });
 
@@ -454,8 +456,8 @@ test("reservas futuras confirmadas por arena: ignora bloqueio, cancelada, passad
   await reservar(db, ana, quadra.id, 8, 1);
   await reservar(db, bia, quadra.id, 10, 2);
   const cancelada = await reservar(db, ana, quadra.id, 14, 1);
-  expect(await cancelarPeloJogador(db, ana, cancelada, new Date("2026-11-01T10:00:00-03:00"))).toBe(true);
-  await reservaPassada(db, arena.id, quadra.id, ana, "2026-11-01");
+  expect(await cancelarPeloJogador(db, ana, cancelada, new Date("2099-11-01T10:00:00-03:00"))).toBe(true);
+  await reservaPassada(db, arena.id, quadra.id, ana, "2099-11-01");
   expect(await bloquearHorario(db, arena.id, { quadraId: quadra.id, dia: DIA, inicio: 16, fim: 18, motivo: "Manutenção" }, AGORA))
     .toEqual({ ok: true });
   const outra = await criarArena(db, "Arena B");
@@ -576,12 +578,12 @@ test("bloquearHorarios: só horário criado, livre e futuro; o resto é pulado",
   expect(await bloq([{ inicio: 510, fim: 570 }, { inicio: 1080, fim: 1140 }, { inicio: 480, fim: 540 }, { inicio: 540, fim: 600 }]))
     .toEqual({ ok: true, bloqueados: 1, pulados: 3 });
   // hoje: 9h já começou, 11h ainda não
-  expect(await bloq([{ inicio: 540, fim: 600 }, { inicio: 660, fim: 720 }], { dia: "2026-11-09" }))
+  expect(await bloq([{ inicio: 540, fim: 600 }, { inicio: 660, fim: 720 }], { dia: "2099-11-09" }))
     .toEqual({ ok: true, bloqueados: 1, pulados: 1 });
   expect(await bloq([{ inicio: 600, fim: 660 }], {}, outra.id)).toEqual({ ok: false, erro: "Quadra não encontrada." });
   expect(await bloq([{ inicio: 600, fim: 660 }], { motivo: "  " })).toMatchObject({ ok: false });
   expect(await bloq([{ inicio: 600, fim: 660 }], { motivo: "x".repeat(61) })).toMatchObject({ ok: false });
-  expect(await bloq([{ inicio: 600, fim: 660 }], { dia: "2026-12-30" })).toMatchObject({ ok: false });
+  expect(await bloq([{ inicio: 600, fim: 660 }], { dia: "2099-12-30" })).toMatchObject({ ok: false });
   expect(await bloq(Array.from({ length: 49 }, () => ({ inicio: 600, fim: 660 })))).toMatchObject({ ok: false });
   expect(await bloq([])).toMatchObject({ ok: false });
   const espiao = { query: () => { throw new Error("não devia consultar"); } } as unknown as Db;
@@ -590,7 +592,7 @@ test("bloquearHorarios: só horário criado, livre e futuro; o resto é pulado",
 
   const b = await db.query("select inicio, fim, motivo from reservas where tipo = 'bloqueio' order by inicio");
   expect(b.rows).toEqual([
-    { inicio: h(11, "2026-11-09"), fim: h(12, "2026-11-09"), motivo: "Aula" },
+    { inicio: h(11, "2099-11-09"), fim: h(12, "2099-11-09"), motivo: "Aula" },
     { inicio: h(8), fim: h(9), motivo: "Aula" },
     { inicio: h(9), fim: h(10), motivo: "Aula" },
   ]);
@@ -608,39 +610,39 @@ test("resumoDoMes: contagem por dia, hoje, semana e a receber (com filtro de qua
     if (!x.ok) throw new Error(x.erro);
     return x.reservaId;
   };
-  await r(ana, quadra.id, "2026-11-09", 18); // hoje, R$ 100
-  await r(ana, quadra.id, "2026-11-10", 20); // semana, R$ 120
-  await r(bia, quadra.id, "2026-11-16", 18); // semana que vem, R$ 100
-  const cancelada = await r(bia, quadra.id, "2026-11-11", 18);
+  await r(ana, quadra.id, "2099-11-09", 18); // hoje, R$ 100
+  await r(ana, quadra.id, "2099-11-10", 20); // semana, R$ 120
+  await r(bia, quadra.id, "2099-11-16", 18); // semana que vem, R$ 100
+  const cancelada = await r(bia, quadra.id, "2099-11-11", 18);
   await cancelarPeloJogador(db, bia, cancelada, AGORA);
-  await r(caio, q2.id, "2026-11-10", 8); // outra quadra, R$ 50
-  await r(caio, quadra.id, "2026-12-01", 8); // outro mês
-  await reservaPassada(db, arena.id, quadra.id, ana, "2026-11-01");
-  await bloquearHorario(db, arena.id, { quadraId: quadra.id, dia: "2026-11-09", inicio: 15, fim: 16, motivo: "Aula" }, AGORA);
+  await r(caio, q2.id, "2099-11-10", 8); // outra quadra, R$ 50
+  await r(caio, quadra.id, "2099-12-01", 8); // outro mês
+  await reservaPassada(db, arena.id, quadra.id, ana, "2099-11-01");
+  await bloquearHorario(db, arena.id, { quadraId: quadra.id, dia: "2099-11-09", inicio: 15, fim: 16, motivo: "Aula" }, AGORA);
 
-  const todas = await resumoDoMes(db, arena.id, null, "2026-11", AGORA);
-  expect(Object.fromEntries(todas.porDia)).toEqual({ "2026-11-01": 1, "2026-11-09": 1, "2026-11-10": 2, "2026-11-16": 1 });
+  const todas = await resumoDoMes(db, arena.id, null, "2099-11", AGORA);
+  expect(Object.fromEntries(todas.porDia)).toEqual({ "2099-11-01": 1, "2099-11-09": 1, "2099-11-10": 2, "2099-11-16": 1 });
   expect(todas).toMatchObject({ hoje: 1, semana: 3, aReceberCentavos: 10000 + 12000 + 10000 + 5000 });
 
-  const so1 = await resumoDoMes(db, arena.id, quadra.id, "2026-11", AGORA);
-  expect(Object.fromEntries(so1.porDia)).toEqual({ "2026-11-01": 1, "2026-11-09": 1, "2026-11-10": 1, "2026-11-16": 1 });
+  const so1 = await resumoDoMes(db, arena.id, quadra.id, "2099-11", AGORA);
+  expect(Object.fromEntries(so1.porDia)).toEqual({ "2099-11-01": 1, "2099-11-09": 1, "2099-11-10": 1, "2099-11-16": 1 });
   expect(so1).toMatchObject({ hoje: 1, semana: 2, aReceberCentavos: 32000 });
 
   const outra = await criarArena(db, "B");
-  expect(await resumoDoMes(db, outra.id, null, "2026-11", AGORA)).toMatchObject({ hoje: 0, semana: 0, aReceberCentavos: 0 });
-  expect((await resumoDoMes(db, outra.id, quadra.id, "2026-11", AGORA)).porDia.size).toBe(0);
+  expect(await resumoDoMes(db, outra.id, null, "2099-11", AGORA)).toMatchObject({ hoje: 0, semana: 0, aReceberCentavos: 0 });
+  expect((await resumoDoMes(db, outra.id, quadra.id, "2099-11", AGORA)).porDia.size).toBe(0);
   expect(await resumoDoMes(db, arena.id, null, "lixo", AGORA)).toMatchObject({ hoje: 0, semana: 0, aReceberCentavos: 0 });
 });
 
 test("resumoDoMes: semana de domingo vai só até o próprio domingo", async () => {
   const db = await novoBanco();
   const { arena, quadra, ana } = await base(db);
-  const domingo = new Date("2026-11-15T10:00:00-03:00");
-  const x = await criarReserva(db, ana, { quadraId: quadra.id, dia: "2026-11-16", inicio: 18 * 60, qtd: 1 }, domingo);
+  const domingo = new Date("2099-11-15T10:00:00-03:00");
+  const x = await criarReserva(db, ana, { quadraId: quadra.id, dia: "2099-11-16", inicio: 18 * 60, qtd: 1 }, domingo);
   expect(x.ok).toBe(true);
-  const y = await criarReserva(db, ana, { quadraId: quadra.id, dia: "2026-11-15", inicio: 18 * 60, qtd: 1 }, domingo);
+  const y = await criarReserva(db, ana, { quadraId: quadra.id, dia: "2099-11-15", inicio: 18 * 60, qtd: 1 }, domingo);
   expect(y.ok).toBe(true);
-  expect(await resumoDoMes(db, arena.id, null, "2026-11", domingo)).toMatchObject({ hoje: 1, semana: 1 });
+  expect(await resumoDoMes(db, arena.id, null, "2099-11", domingo)).toMatchObject({ hoje: 1, semana: 1 });
 });
 
 test("buscarNaAgenda: parte do nome sem acento, só reservas desta arena, em páginas", async () => {

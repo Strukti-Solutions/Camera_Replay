@@ -7,8 +7,10 @@ import { cancelarPeloDono, cancelarPeloJogador, criarReserva } from "../app/lib/
 import { novoBanco } from "./db";
 import { arenaOnline, asaasFalso, WALLET } from "./fixtures-asaas";
 
-const AGORA = new Date("2026-11-09T10:00:00-03:00");
-const DIA = "2026-11-10";
+// O ano é 2099 porque parte das regras compara com o now() do banco, que é o relógio
+// real: uma data próxima vence e quebra o teste. 2099 tem o mesmo calendário de 2026.
+const AGORA = new Date("2099-11-09T10:00:00-03:00");
+const DIA = "2099-11-10";
 const APP = "https://replay.exemplo";
 const PAGO: PagamentoAsaas = {
   id: "pay_1", status: "CONFIRMED", valorCentavos: 20000, liquidoCentavos: 19802, checkout: "chk-1",

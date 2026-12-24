@@ -8,8 +8,10 @@ import { criarReserva } from "../app/lib/reservas";
 import { novoBanco } from "./db";
 import { arenaOnline, asaasFalso, WALLET } from "./fixtures-asaas";
 
-const AGORA = new Date("2026-11-09T10:00:00-03:00");
-const DIA = "2026-11-10";
+// O ano é 2099 porque parte das regras compara com o now() do banco, que é o relógio
+// real: uma data próxima vence e quebra o teste. 2099 tem o mesmo calendário de 2026.
+const AGORA = new Date("2099-11-09T10:00:00-03:00");
+const DIA = "2099-11-10";
 const APP = "https://replay.exemplo";
 
 const pago = (id = "pay_1", status = "CONFIRMED"): PagamentoAsaas => ({
@@ -238,7 +240,7 @@ test("cobrança de assinatura vai para a mensalidade, com os dados lidos da API"
   await db.query("update arenas set asaas_assinatura_id = 'sub_1', mensalidade_centavos = 14990, mensalidade_dia = 10 where id = $1", [arenaId]);
   const cobr: PagamentoAsaas = {
     id: "pay_m1", status: "OVERDUE", valorCentavos: 14990, liquidoCentavos: 14891, checkout: null, splits: [],
-    assinatura: "sub_1", vencimento: "2026-11-10", link: "https://sandbox.asaas.com/i/m1",
+    assinatura: "sub_1", vencimento: "2099-11-10", link: "https://sandbox.asaas.com/i/m1",
   };
   const f = asaasFalso(false, { "": [cobr] });
   // O payload diz RECEIVED e outro valor; vale o que a API devolve.
@@ -258,7 +260,7 @@ test("cobrança de assinatura vai para a mensalidade, com os dados lidos da API"
   expect((await db.query("select erro from asaas_eventos where id = 'evt_m9'")).rows).toEqual([{ erro: null }]);
   // Primeira cobrança chegou antes de a assinatura ser gravada: 503 para o Asaas reenviar.
   const { arenaId: nova } = await criarArenaComDono(db, { arena: "Arena Lua", email: "lua@arena.com", senha: "senha-do-dono-123" });
-  const cedo = asaasFalso(false, { "": [{ ...cobr, id: "pay_c1", assinatura: "sub_novo", referencia: nova, criadoEm: "2026-11-09" }] });
+  const cedo = asaasFalso(false, { "": [{ ...cobr, id: "pay_c1", assinatura: "sub_novo", referencia: nova, criadoEm: "2099-11-09" }] });
   const ev10 = { id: "evt_m10", event: "PAYMENT_CREATED", payment: { id: "pay_c1", subscription: "sub_novo" } };
   expect(await processarEventoAsaas(db, cedo.asaas, ev10, AGORA)).toBe("falhou");
   expect((await db.query("select 1 from asaas_eventos where id = 'evt_m10'")).rows).toEqual([]);
