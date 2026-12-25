@@ -6,9 +6,11 @@ import { criarReserva, periodosOcupados, reservasDoJogador } from "../app/lib/re
 import { novoBanco } from "./db";
 import { arenaOnline, asaasFalso, WALLET } from "./fixtures-asaas";
 
-// Segunda, 09/11/2026, 10h em São Paulo. Reservas em 10/11 (terça).
-const AGORA = new Date("2026-11-09T10:00:00-03:00");
-const DIA = "2026-11-10";
+// Segunda, 09/11/2099, 10h em São Paulo. Reservas em 10/11 (terça).
+// O ano é 2099 porque parte das regras compara com o now() do banco, que é o relógio
+// real: uma data próxima vence e quebra o teste. 2099 tem o mesmo calendário de 2026.
+const AGORA = new Date("2099-11-09T10:00:00-03:00");
+const DIA = "2099-11-10";
 const APP = "https://replay.exemplo";
 
 const reserva = (db: Db, id: string) =>
