@@ -40,6 +40,25 @@ export async function listarHorarios(db: Db, arenaId: string, quadraId: string):
   return rows.map(paraHorario);
 }
 
+// Os horários de todas as quadras da arena, pelo id da quadra, cada lista na ordem
+// de listarHorarios. Quadra sem horário não entra no mapa.
+export async function horariosDaArena(db: Db, arenaId: string): Promise<Map<string, HorarioComId[]>> {
+  const porQuadra = new Map<string, HorarioComId[]>();
+  if (!ehUuid(arenaId)) return porQuadra;
+  const { rows } = await db.query<Linha & { quadra_id: string }>(
+    `select quadra_id, ${COLUNAS} from horarios_quadra
+      where arena_id = $1
+      order by dia_semana, inicio, id`,
+    [arenaId],
+  );
+  for (const r of rows) {
+    const lista = porQuadra.get(r.quadra_id);
+    if (lista) lista.push(paraHorario(r));
+    else porQuadra.set(r.quadra_id, [paraHorario(r)]);
+  }
+  return porQuadra;
+}
+
 // Insere vários horários num comando só: ou entram todos, ou nenhum.
 const INSERIR = `insert into horarios_quadra (arena_id, quadra_id, dia_semana, inicio, fim, preco_centavos)
   select $1, $2, d, i, f, p
