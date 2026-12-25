@@ -5,25 +5,26 @@ const config: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "3mb" },
   },
-  // Cabeçalhos de segurança em todas as rotas. no-referrer evita que a URL
+  // Cabeçalhos de segurança em todas as rotas. same-origin evita que a URL
   // da área do aluno (/a/<slug>, com o slug da arena e o id da reserva) vaze
-  // para terceiros, inclusive para o R2 ao carregar o vídeo.
+  // para terceiros, inclusive para o R2 ao carregar o vídeo. no-referrer não
+  // serve: o navegador manda "Origin: null" no envio sem JavaScript (ou antes
+  // de ele carregar), e o Next responde 500 em todo formulário.
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
-          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Referrer-Policy", value: "same-origin" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
         ],
       },
-      // No painel, same-origin: outro site continua sem receber o endereço, e os
-      // formulários funcionam sem JavaScript. Com no-referrer o navegador manda
-      // "Origin: null" nesse envio, e o Next responde 500. A última regra ganha.
+      // O link do e-mail leva o token no endereço: daqui sai só a origem do site,
+      // nunca o endereço, nem em pedidos ao próprio site. A última regra ganha.
       {
-        source: "/painel/:path*",
-        headers: [{ key: "Referrer-Policy", value: "same-origin" }],
+        source: "/redefinir-senha",
+        headers: [{ key: "Referrer-Policy", value: "strict-origin" }],
       },
     ];
   },

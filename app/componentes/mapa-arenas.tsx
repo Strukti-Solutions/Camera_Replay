@@ -63,7 +63,7 @@ export function MapaArenas({ pontos }: { pontos: PontoMapa[] }) {
       L.tileLayer(TILES, {
         attribution: ATRIBUICAO,
         maxZoom: 19,
-        // O site manda no-referrer; os tiles do OSM pedem o Referer (só a origem vai).
+        // O site não manda Referer para fora; os tiles do OSM pedem (só a origem vai).
         referrerPolicy: "strict-origin-when-cross-origin",
       }).addTo(m);
       for (const p of pontos) {
