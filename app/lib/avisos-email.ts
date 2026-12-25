@@ -112,7 +112,7 @@ export function mensagensDoCancelamento(d: DadosAviso, quem: "jogador" | "dono",
           `O horário voltou a ficar livre para reservas.\n` +
           (d.pagamento === "online" ? "O pagamento online volta ao jogador, menos a tarifa do Asaas.\n" : "") +
           `\n` +
-          `Agenda do dia: ${appUrl}/painel/reservas?dia=${hojeLocal(d.inicio)}` + ASSINATURA,
+          `Agenda do dia: ${appUrl}/painel?dia=${hojeLocal(d.inicio)}` + ASSINATURA,
       });
     }
     if (d.jogadorEmail) {
@@ -165,7 +165,7 @@ export function mensagensDoPagamento(d: DadosAviso, appUrl: string): MensagemEma
       texto:
         `${d.jogador ?? "Conta apagada"} reservou e pagou online ${valor}: ${periodo}, na ${rotuloQuadra(d)}.\n` +
         `O valor cai na sua conta Asaas, menos a tarifa do Asaas e a taxa da Strukti.\n\n` +
-        `Agenda do dia: ${appUrl}/painel/reservas?dia=${hojeLocal(d.inicio)}` + ASSINATURA,
+        `Agenda do dia: ${appUrl}/painel?dia=${hojeLocal(d.inicio)}` + ASSINATURA,
     });
   }
   return msgs;
