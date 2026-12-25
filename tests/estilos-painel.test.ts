@@ -30,6 +30,29 @@ test("painel.css não alcança nenhuma outra tela: todo seletor passa por uma cl
   expect(seletores.flatMap((s) => s.split(/,(?![^(]*\))/)).filter((s) => !s.includes(".pn-"))).toEqual([]);
 });
 
+// Tudo o que painel.css diz de um seletor, já sem quebras de linha.
+const regra = (seletor: string) =>
+  [...CSS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter(([, s]) => s.split(",").some((x) => x.replace(/\s+/g, " ").trim() === seletor)).map(([, , r]) => r.replace(/\s+/g, " ").trim()).join(" ");
+
+// Na Agenda a confirmação é position: absolute (globals.css): sozinha ela não abre espaço embaixo.
+test.each([".ag-cx", ".ag-grupo-topo"])("a confirmação aberta em %s rola até passar do menu de baixo", (onde) => {
+  const espaco = regra(`.pn-corpo ${onde} .confirmar-caixa::after`);
+  for (const parte of ["position: absolute", "top: 100%", "var(--abas-altura)"]) expect(espaco).toContain(parte);
+});
+
+test("no celular, a confirmação de Bloquear o dia todo se prende ao grupo, não ao botão: não sai pela esquerda", () => {
+  expect(regra(".pn-corpo .ag-grupo-topo")).toContain("position: relative");
+  expect(regra(".pn-corpo .ag-grupo-topo .confirmar")).toContain("position: static");
+});
+
+test("na página larga, cartões e lances ficam lado a lado", () => {
+  for (const lista of [".cartoes", ".lances"]) expect(regra(`.pn-corpo ${lista}`)).toContain("grid-template-columns: repeat(auto-fill");
+});
+
+test("nome de quadra comprido e sem espaço quebra em vez de alargar a página", () => {
+  for (const s of ["h3", ".ag-cx > strong", ".confirmar-caixa"]) expect(regra(`.pn-corpo ${s}`)).toContain("overflow-wrap: anywhere");
+});
+
 test("tema escuro automático e escolhido têm as mesmas variáveis", () => {
   const limpo = (r: RegExp) => r.exec(CSS)?.[1].replace(/\s+/g, " ").trim();
   const automatico = limpo(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-tema="claro"\]\) \.pn-casca \{([^}]*)\}/);

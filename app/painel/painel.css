@@ -60,15 +60,37 @@ html:has(.pn-casca) {
   border-top: 0;
 }
 
-/* Cartões lado a lado quando cabem, em vez de um por linha de ponta a ponta. */
-.pn-corpo .cartoes {
+/* Cartões e lances lado a lado quando cabem, em vez de um por linha de ponta a ponta. */
+.pn-corpo .cartoes,
+.pn-corpo .lances {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
 /* Nome de quadra comprido e sem espaço não alarga a página. */
 .pn-corpo h3,
+.pn-corpo .ag-cx > strong,
 .pn-corpo .confirmar-caixa {
   overflow-wrap: anywhere;
+}
+
+/* A confirmação da Agenda abre por cima e não estica a página: no fim da tela, os
+   botões dela ficariam atrás do menu de baixo. Isto dá a rolagem que falta. */
+.pn-corpo .ag-cx .confirmar-caixa::after,
+.pn-corpo .ag-grupo-topo .confirmar-caixa::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 1px;
+  height: calc(var(--abas-altura) + 0.5rem);
+}
+
+/* "Bloquear o dia todo": presa ao botão, no celular a caixa saía pela esquerda. */
+.pn-corpo .ag-grupo-topo {
+  position: relative;
+}
+
+.pn-corpo .ag-grupo-topo .confirmar {
+  position: static;
 }
 
 /* ---------- Topo e menu ---------- */

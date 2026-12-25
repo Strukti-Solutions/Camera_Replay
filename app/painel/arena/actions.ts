@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { atualizarArenaDono } from "@/app/lib/arena-dono";
 import { criarGeocodificador } from "@/app/lib/geocodificar";
 import { poolCompartilhado } from "@/app/lib/pool";
@@ -23,6 +24,8 @@ export async function salvarArenaAction(_e: EstadoArena, form: FormData): Promis
     criarGeocodificador(),
   );
   if (!r.ok) return { erro: r.erro, ok: null };
+  // Sem isto os campos e o nome no topo voltam aos valores antigos, e salvar de novo grava os antigos.
+  revalidatePath("/painel", "layout");
   return {
     erro: null,
     ok: r.localizada

@@ -180,7 +180,7 @@ export default async function PaginaAgenda({ searchParams }: Props) {
     </main>
   );
 
-  if (quadras.length === 0) return tela(<p className="suave">Cadastre uma quadra para ver a agenda.</p>);
+  if (quadras.length === 0) return tela(<p className="suave">Nenhuma quadra cadastrada. A Strukti cadastra as quadras da sua arena.</p>);
 
   // Busca pelo jogador: só os resultados, em páginas.
   if (busca) {

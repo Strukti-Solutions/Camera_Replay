@@ -33,7 +33,7 @@ export function FormularioArena({ nome, endereco }: { nome: string; endereco: En
       </div>
       <div className="campo">
         <label htmlFor="uf">Estado (UF)</label>
-        <select id="uf" name="uf" defaultValue={e?.uf ?? ""} required>
+        <select id="uf" name="uf" key={e?.uf ?? ""} defaultValue={e?.uf ?? ""} required>
           <option value="" disabled>Escolha</option>
           {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
         </select>

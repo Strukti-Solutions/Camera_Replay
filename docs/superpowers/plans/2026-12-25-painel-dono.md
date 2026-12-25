@@ -1281,6 +1281,9 @@ test("salvar a arena recarrega o painel inteiro: o nome novo aparece no topo", (
 
 - [ ] **Step 2: Rodar.** `npx vitest run tests/painel-caminhos.test.ts` → FAIL: a ação não recarrega nada.
 - [ ] **Step 3: Implementar** depois do `if (!r.ok)` (erro não recarrega) e rodar → PASS.
+
+> **Feito na etapa 1** (Steps 1 a 3): sem isso, salvar mostrava os dados antigos, e salvar de novo gravava os antigos. O `<select>` da UF também ganhou `key`, porque o React só lê o `defaultValue` dele na montagem.
+
 - [ ] **Step 4: Dados e mapa.** `Abertura` com o nome da arena e a linha do spec. Grade de 6 colunas do desenho: nome 6; rua 4 e número 2; bairro 3 e CEP 3; cidade 4 e UF 2 (a lista de hoje). Mapa ao lado no computador, embaixo no celular, com "É aqui que a arena aparece para os jogadores."; sem coordenada, só "Salve o endereço para a arena aparecer no mapa." "Salvar arena" e as três mensagens de hoje. Campos com estado próprio: erro não apaga o que foi digitado.
 - [ ] **Step 5: QR e fotos.** A folha de hoje, com o mesmo texto, endereço e assinatura; ao lado, as duas frases do spec e "Imprimir QR code". Fotos com `GaleriaDoDono`, "3 de 10". As regras de impressão do `globals.css` continuam valendo para `.folha-qr`.
 - [ ] **Step 6: Rodar** `npm test` e `npm run typecheck` → PASS.

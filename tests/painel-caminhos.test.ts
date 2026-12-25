@@ -13,3 +13,14 @@ test.each(["app/painel/quadras/[id]/actions.ts", "app/painel/fotos/actions.ts", 
   expect(vezes("/painel")).toBeGreaterThan(0);
   expect(vezes("/painel/quadras")).toBe(vezes("/painel"));
 });
+
+test("salvar a arena recarrega o painel inteiro: os campos e o nome no topo mostram o que foi salvo", () => {
+  expect(readFileSync("app/painel/arena/actions.ts", "utf8")).toContain('revalidatePath("/painel", "layout")');
+  // O React só lê o defaultValue de um <select> na montagem: sem a key, a UF volta para a antiga.
+  expect(readFileSync("app/painel/arena/formulario.tsx", "utf8")).toMatch(/<select[^>]* key=\{e\?\.uf \?\? ""\}/);
+});
+
+// A Agenda virou a tela de abertura: é o que a arena nova vê primeiro.
+test.each(["app/painel/page.tsx", "app/painel/quadras/page.tsx"])("%s, sem quadra, diz quem cadastra", (tela) => {
+  expect(readFileSync(tela, "utf8")).toContain("Nenhuma quadra cadastrada. A Strukti cadastra as quadras da sua arena.");
+});
