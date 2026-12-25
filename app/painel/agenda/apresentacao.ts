@@ -2,6 +2,9 @@ import { diaDaSemana, diasDisponiveis, hojeLocal, horariosDoDia, minutoDoFim, pa
 import { textoMinutos, type HorarioComId } from "@/app/lib/horarios";
 import { textoDeCentavos } from "@/app/lib/precos";
 import type { ItemAgenda } from "@/app/lib/reservas";
+import { primeiroDe, somaDias } from "./dias";
+
+export { calendarioDoDono, lerDiaDono, lerMesDono, mesesDoDono, type DiaDoDono } from "./dias";
 
 // Textos e cortes da agenda do dono, sem cookie nem banco para testar direto.
 // Fica fora do actions.ts: arquivo "use server" só exporta funções async.
@@ -27,11 +30,6 @@ export function mensagemOkAgenda(valor: string | string[] | undefined): string |
 export function quadraDoFiltro(valor: string | string[] | undefined, quadras: { id: string }[]): string | null {
   const v = Array.isArray(valor) ? valor[0] : valor;
   return typeof v === "string" && quadras.some((q) => q.id === v) ? v : null;
-}
-
-function somaDias(dia: string, n: number): string {
-  const [a, m, d] = dia.split("-").map(Number);
-  return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
 // Dias da agenda (hoje + 13) e o intervalo consultado, que inclui o histórico.
@@ -105,40 +103,6 @@ export function linhaItem(i: ItemAgenda): string {
 // ---------- Calendário do dono (fase 6) ----------
 
 export const CAIXINHAS_POR_PAGINA = 12;
-const MESES_PARA_TRAS = 3;
-const DIA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-
-const primeiroDe = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const ultimoDoMes = (mes: string) => somaDias(somaDias(`${mes}-01`, 32).slice(0, 7) + "-01", -1);
-
-// Faixa do calendário do dono: do 1º dia de 3 meses atrás até o fim da janela de reserva.
-function faixaDoDono(agora: Date): { de: string; ate: string } {
-  const [a, m] = hojeLocal(agora).split("-").map(Number);
-  const de = new Date(Date.UTC(a, m - 1 - MESES_PARA_TRAS, 1)).toISOString().slice(0, 10);
-  const janela = diasDisponiveis(agora);
-  return { de, ate: janela[janela.length - 1].valor };
-}
-
-// Dia da URL dentro da faixa (e que existe no calendário); o resto vira hoje.
-export function lerDiaDono(v: string | string[] | undefined, agora: Date): string {
-  const d = primeiroDe(v);
-  const { de, ate } = faixaDoDono(agora);
-  if (typeof d === "string" && DIA_ISO.test(d) && somaDias(d, 0) === d && d >= de && d <= ate) return d;
-  return hojeLocal(agora);
-}
-
-export function mesesDoDono(agora: Date): string[] {
-  const { de, ate } = faixaDoDono(agora);
-  const meses: string[] = [];
-  for (let m = de.slice(0, 7); m <= ate.slice(0, 7); m = somaDias(`${m}-01`, 32).slice(0, 7)) meses.push(m);
-  return meses;
-}
-
-export function lerMesDono(v: string | string[] | undefined, dia: string, agora: Date): string {
-  const m = primeiroDe(v);
-  return typeof m === "string" && mesesDoDono(agora).includes(m) ? m : dia.slice(0, 7);
-}
-
 export function lerPagina(v: string | string[] | undefined): number {
   const p = primeiroDe(v);
   return typeof p === "string" && /^[1-9]\d{0,2}$/.test(p) ? Number(p) : 1;
@@ -148,30 +112,6 @@ export function lerPagina(v: string | string[] | undefined): number {
 export function semanaDoDia(dia: string): string[] {
   const domingo = somaDias(dia, -diaDaSemana(dia));
   return Array.from({ length: 7 }, (_, i) => somaDias(domingo, i));
-}
-
-export type DiaDoDono = { dia: string; numero: number; doMes: boolean; n: number; escolhido: boolean; hoje: boolean; naFaixa: boolean };
-
-// Semanas de domingo a sábado cobrindo o mês, com a contagem de reservas de cada dia.
-export function calendarioDoDono(mes: string, porDia: Map<string, number>, escolhido: string, agora: Date): DiaDoDono[][] {
-  const hoje = hojeLocal(agora);
-  const { de, ate } = faixaDoDono(agora);
-  const primeiro = `${mes}-01`;
-  const ultimo = ultimoDoMes(mes);
-  const semanas: DiaDoDono[][] = [];
-  for (let d = somaDias(primeiro, -diaDaSemana(primeiro)); d <= ultimo || diaDaSemana(d) !== 0; d = somaDias(d, 1)) {
-    if (diaDaSemana(d) === 0) semanas.push([]);
-    semanas[semanas.length - 1].push({
-      dia: d,
-      numero: Number(d.slice(8)),
-      doMes: d.slice(0, 7) === mes,
-      n: porDia.get(d) ?? 0,
-      escolhido: d === escolhido,
-      hoje: d === hoje,
-      naFaixa: d >= de && d <= ate,
-    });
-  }
-  return semanas;
 }
 
 export type Caixinha =
