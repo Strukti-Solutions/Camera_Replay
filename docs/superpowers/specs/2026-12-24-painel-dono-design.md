@@ -257,20 +257,20 @@ Aparece embaixo quando algo está escolhido; no celular, logo acima do menu. Sem
        &ver=mes&mes=AAAA-MM
        &busca=<nome>&pagina=<n>
        &reserva=<id>&cancelar=1
-       &livres=<id da quadra>.<início>-<fim>.<início>-<fim>
+       &livres=<id da quadra>.<AAAA-MM-DD>.<início>-<fim>.<início>-<fim>
        &ok=…  ou  &bloqueados=<n>&pulados=<n>
 ```
 
 | Parâmetro | Vale quando | Senão |
 |---|---|---|
 | `dia` | Está na faixa do calendário | Hoje |
-| `periodo` | É um dos quatro; `agora` só vale hoje. Sem ele, com `reserva` válida, é o período em que ela começa | O período que abre primeiro |
+| `periodo` | É um dos quatro; `agora` só vale hoje | O período que abre primeiro. Com uma `reserva` válida que não aparece nele, o período em que ela começa |
 | `quadra` | É da arena da sessão | Todas |
 | `ver`, `mes` | `mes` só conta com `ver=mes` e dentro da faixa | O mês do dia escolhido |
 | `busca`, `pagina` | `pagina` só conta na busca | Sem busca, página 1 |
 | `reserva` | É reserva ou bloqueio confirmado do dia e da quadra mostrados | Nada escolhido |
 | `cancelar=1` | A reserva escolhida ainda pode ser cancelada | Barra normal |
-| `livres` | Minutos desde 0h (`1260-1320`) de horários da quadra que continuam livres | Os que não valem saem da escolha |
+| `livres` | O dia é o da tela, e os minutos desde 0h (`1260-1320`) são de horários da quadra que continuam livres. O dia vai junto porque o endereço de hoje não leva `dia`: aberto de novo amanhã, ele não pode escolher os horários de amanhã | Os que não valem saem da escolha |
 | `ok`, `bloqueados`, `pulados` | Valores exatos de hoje | Sem aviso |
 
 - Valor inválido nunca dá erro: é ignorado.

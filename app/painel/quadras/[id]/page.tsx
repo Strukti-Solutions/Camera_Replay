@@ -11,6 +11,7 @@ import { poolCompartilhado } from "@/app/lib/pool";
 import { criarR2, lerConfigR2 } from "@/app/lib/r2";
 import { Abertura } from "@/app/painel/abertura";
 import { textoCamera, textoVistoHa } from "@/app/painel/apresentacao";
+import type { Params } from "@/app/painel/agenda/url";
 import { FotosDoDono } from "@/app/painel/fotos/fotos";
 import { exigirSessao } from "@/app/painel/sessao-atual";
 import { VideoClipe } from "@/app/a/[slug]/video-clipe";
@@ -18,6 +19,7 @@ import { apagarClipeAction } from "./actions";
 import { Confirmar } from "./formularios";
 import { HorariosDaQuadra } from "./horarios";
 import { FormularioQuadra } from "./precos";
+import { lerSemana } from "./semana";
 
 // URLs assinadas valem 15 min e o status da câmera muda a cada minuto.
 export const dynamic = "force-dynamic";
@@ -27,12 +29,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Params> };
 
 // Sem R2 configurado o painel funciona, só sem player (URL vazia = sem vídeo).
 const semR2: LeitorR2 = { urlLeitura: async () => "" };
 
-export default async function PaginaQuadra({ params }: Props) {
+export default async function PaginaQuadra({ params, searchParams }: Props) {
   // A página confere a sessão por conta própria; o id da URL só vale se a
   // quadra for da arena da sessão (senão, 404 igual a id inexistente).
   const sessao = await exigirSessao();
@@ -47,6 +49,7 @@ export default async function PaginaQuadra({ params }: Props) {
   const horarios = await listarHorarios(db, sessao.arenaId, quadra.id);
   const reservasFuturas = await reservasFuturasPorHorario(db, sessao.arenaId, quadra.id, agora);
   const fotos = await listarFotos(db, sessao.arenaId, quadra.id);
+  const { semana } = await searchParams;
   const { camera } = quadra;
 
   return (
@@ -63,13 +66,13 @@ export default async function PaginaQuadra({ params }: Props) {
           <FotosDoDono quadraId={quadra.id} fotos={fotos} max={FOTOS_MAX_QUADRA} armazenamento={config !== null} rotulo="da quadra" />
         </section>
 
-        <section className="secao" aria-labelledby="titulo-precos">
+        <section id="horarios" className="secao" aria-labelledby="titulo-precos">
           <h2 id="titulo-precos">Horários e preços</h2>
           <HorariosDaQuadra
             quadraId={quadra.id}
             horarios={horarios}
             reservasFuturas={reservasFuturas}
-            diaInicial={diaDaSemana(hojeLocal(agora))}
+            diaInicial={lerSemana(semana, diaDaSemana(hojeLocal(agora)))}
           />
         </section>
 

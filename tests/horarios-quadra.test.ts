@@ -1,8 +1,8 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { Db } from "../app/lib/db";
 import { gerarFixos } from "../app/lib/horarios";
 import {
-  apagarHorario, copiarDia, criarHorario, criarHorarios, editarHorario, listarHorarios, reservasFuturasPorHorario,
+  apagarHorario, copiarDia, criarHorario, criarHorarios, editarHorario, horariosDaArena, listarHorarios, reservasFuturasPorHorario,
 } from "../app/lib/horarios-quadra";
 import { criarContaJogador } from "../app/lib/jogadores";
 import { novoBanco } from "./db";
@@ -33,6 +33,21 @@ test("cria e lista por dia e início", async () => {
   const l = await listarHorarios(db, a.id, qa.id);
   expect(l.map((x) => [x.diaSemana, x.inicio])).toEqual([[0, 600], [3, 360], [3, 840]]);
   expect(typeof l[0].id).toBe("string");
+});
+
+test("horariosDaArena: todas as quadras numa consulta só, nada de outra arena", async () => {
+  const db = await novoBanco();
+  const { a, b, qa, qb } = await base(db), qa2 = await criarQuadra(db, a.id), vazia = await criarQuadra(db, a.id);
+  await criarHorario(db, a.id, qa.id, h(3, 840, 900));
+  await criarHorario(db, a.id, qa.id, h(3, 360, 420));
+  await criarHorario(db, a.id, qa2.id, h(0, 600, 660));
+  await criarHorario(db, b.id, qb.id, h(3, 360, 420));
+  const consultas = vi.spyOn(db, "query");
+  const mapa = await horariosDaArena(db, a.id);
+  expect(consultas).toHaveBeenCalledTimes(1);
+  expect([...mapa.keys()].sort()).toEqual([qa.id, qa2.id].sort());
+  expect(mapa.get(qa.id)).toEqual(await listarHorarios(db, a.id, qa.id));
+  expect([mapa.has(vazia.id), (await horariosDaArena(db, "' or 1=1 --")).size]).toEqual([false, 0]);
 });
 
 test("choque devolve o intervalo existente; encostar é aceito", async () => {
