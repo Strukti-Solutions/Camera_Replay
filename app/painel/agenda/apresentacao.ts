@@ -249,15 +249,15 @@ export function hrefAgenda(p: {
   if (p.pagina && p.pagina > 1) q.set("pagina", String(p.pagina));
   if (p.ver) q.set("ver", p.ver);
   const s = q.toString();
-  return s ? `/painel/reservas?${s}` : "/painel/reservas";
+  return s ? `/painel?${s}` : "/painel";
 }
 
-const VOLTA = /^\/painel\/reservas(\?[A-Za-z0-9=&%._*+-]*)?$/;
+const VOLTA = /^\/painel(\?[A-Za-z0-9=&%._*+-]*)?$/;
 
 // Para onde a ação volta: só a própria agenda, com parâmetros simples (nada de
 // outro site nem de outro caminho).
 export function voltaSegura(v: unknown): string {
-  return typeof v === "string" && VOLTA.test(v) ? v : "/painel/reservas";
+  return typeof v === "string" && VOLTA.test(v) ? v : "/painel";
 }
 
 // A volta com o aviso da ação, trocando os avisos que já estavam na URL.

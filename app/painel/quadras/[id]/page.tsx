@@ -50,7 +50,7 @@ export default async function PaginaQuadra({ params }: Props) {
 
   return (
     <main className="miolo painel">
-      <LinkVoltar href="/painel" />
+      <LinkVoltar href="/painel/quadras" texto="Quadras" />
       <h1>{quadra.nome}</h1>
       <section className="secao" aria-labelledby="titulo-quadra">
         <h2 id="titulo-quadra">Quadra</h2>

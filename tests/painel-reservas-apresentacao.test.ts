@@ -24,7 +24,7 @@ import {
   semanaDoDia,
   comAviso,
   voltaSegura,
-} from "../app/painel/reservas/apresentacao";
+} from "../app/painel/agenda/apresentacao";
 
 const AGORA = new Date("2026-10-24T15:00:00Z"); // 12h em São Paulo
 
@@ -231,10 +231,10 @@ test("paginarCaixinhas: 12 por página atravessando as quadras", () => {
 });
 
 test("hrefAgenda omite o vazio e a página 1", () => {
-  expect(hrefAgenda({})).toBe("/painel/reservas");
-  expect(hrefAgenda({ quadra: "q1", dia: "2026-10-26", mes: "2026-10", pagina: 1 })).toBe("/painel/reservas?quadra=q1&dia=2026-10-26&mes=2026-10");
-  expect(hrefAgenda({ busca: "a&b", pagina: 2 })).toBe("/painel/reservas?busca=a%26b&pagina=2");
-  expect(hrefAgenda({ dia: "2026-10-26", ver: "mes" })).toBe("/painel/reservas?dia=2026-10-26&ver=mes");
+  expect(hrefAgenda({})).toBe("/painel");
+  expect(hrefAgenda({ quadra: "q1", dia: "2026-10-26", mes: "2026-10", pagina: 1 })).toBe("/painel?quadra=q1&dia=2026-10-26&mes=2026-10");
+  expect(hrefAgenda({ busca: "a&b", pagina: 2 })).toBe("/painel?busca=a%26b&pagina=2");
+  expect(hrefAgenda({ dia: "2026-10-26", ver: "mes" })).toBe("/painel?dia=2026-10-26&ver=mes");
 });
 
 test("mensagemDoBloqueio: só números, no singular e no plural", () => {
@@ -248,23 +248,24 @@ test("mensagemDoBloqueio: só números, no singular e no plural", () => {
 });
 
 test("voltaSegura: só caminhos da agenda; comAviso soma o aviso", () => {
-  expect(voltaSegura("/painel/reservas?quadra=q1&dia=2026-10-26&pagina=2")).toBe("/painel/reservas?quadra=q1&dia=2026-10-26&pagina=2");
-  expect(voltaSegura("/painel/reservas")).toBe("/painel/reservas");
-  expect(voltaSegura("https://mal.com/painel/reservas")).toBe("/painel/reservas");
-  expect(voltaSegura("//mal.com")).toBe("/painel/reservas");
-  expect(voltaSegura("/painel/reservas/../../x")).toBe("/painel/reservas");
-  expect(voltaSegura("/painel/reservas?x=<script>")).toBe("/painel/reservas");
-  expect(voltaSegura(null)).toBe("/painel/reservas");
-  expect(comAviso("/painel/reservas", { ok: "cancelada" })).toBe("/painel/reservas?ok=cancelada");
-  expect(comAviso("/painel/reservas?dia=2026-10-26&ok=velho", { bloqueados: "2", pulados: "0" }))
-    .toBe("/painel/reservas?dia=2026-10-26&bloqueados=2&pulados=0");
+  expect(voltaSegura("/painel?quadra=q1&dia=2026-10-26&pagina=2")).toBe("/painel?quadra=q1&dia=2026-10-26&pagina=2");
+  expect(voltaSegura("/painel")).toBe("/painel");
+  expect(voltaSegura("https://mal.com/painel")).toBe("/painel");
+  expect(voltaSegura("//mal.com")).toBe("/painel");
+  expect(voltaSegura("/painel/../../x")).toBe("/painel");
+  expect(voltaSegura("/painel?x=<script>")).toBe("/painel");
+  expect(voltaSegura("/painel/reservas?dia=2026-10-26")).toBe("/painel"); // o endereço antigo não é destino de ação
+  expect(voltaSegura(null)).toBe("/painel");
+  expect(comAviso("/painel", { ok: "cancelada" })).toBe("/painel?ok=cancelada");
+  expect(comAviso("/painel?dia=2026-10-26&ok=velho", { bloqueados: "2", pulados: "0" }))
+    .toBe("/painel?dia=2026-10-26&bloqueados=2&pulados=0");
 });
 
 test("voltaSegura: busca com espaço (+) e asterisco volta inteira", () => {
   const volta = hrefAgenda({ dia: "2026-10-26", busca: "Ana Maria*", pagina: 2 });
-  expect(volta).toBe("/painel/reservas?dia=2026-10-26&busca=Ana+Maria*&pagina=2");
+  expect(volta).toBe("/painel?dia=2026-10-26&busca=Ana+Maria*&pagina=2");
   expect(voltaSegura(volta)).toBe(volta);
-  expect(voltaSegura("/painel/reservas?busca=a+b&x=//mal.com")).toBe("/painel/reservas");
+  expect(voltaSegura("/painel?busca=a+b&x=//mal.com")).toBe("/painel");
 });
 
 test("pagamento na agenda do dono e pergunta do cancelamento de reserva paga online", () => {

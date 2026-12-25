@@ -22,6 +22,7 @@ const quadraDoForm = (form: FormData) => campo(form, "quadraId") || null;
 // O caminho recarregado nunca vem do formulário.
 function recarregar() {
   revalidatePath("/painel");
+  revalidatePath("/painel/quadras");
   revalidatePath("/painel/arena");
   revalidatePath("/painel/quadras/[id]", "page");
 }

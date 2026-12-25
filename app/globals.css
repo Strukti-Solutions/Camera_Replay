@@ -1366,7 +1366,7 @@ video {
 
 /* ---------- Cartões de arena da home ---------- */
 
-/* Filtro por quadra e título da busca em /painel/reservas. */
+/* Filtro por quadra e título da busca na agenda do dono (/painel). */
 .hm-esportes {
   display: flex;
   gap: 0.5rem;
@@ -3604,7 +3604,7 @@ a.ar-quadra:focus-visible {
   display: none;
 }
 
-/* ---------- Agenda do dono (/painel/reservas) ---------- */
+/* ---------- Agenda do dono (/painel) ---------- */
 
 .ag-busca {
   display: flex;

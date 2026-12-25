@@ -32,6 +32,7 @@ async function arenaDoForm(form: FormData): Promise<string | null> {
 function recarregar() {
   revalidatePath("/admin/arenas/[id]", "page");
   revalidatePath("/painel");
+  revalidatePath("/painel/quadras");
   revalidatePath("/painel/arena");
   revalidatePath("/painel/quadras/[id]", "page");
 }

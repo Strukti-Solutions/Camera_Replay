@@ -37,6 +37,7 @@ export async function apagarClipeAction(_estado: EstadoConfirmar, form: FormData
   }
   // Recarrega a lista e o detalhe de quadra. O caminho não vem do formulário.
   revalidatePath("/painel");
+  revalidatePath("/painel/quadras");
   revalidatePath("/painel/quadras/[id]", "page");
   return { erro: null };
 }
@@ -64,6 +65,7 @@ export async function salvarQuadraAction(_estado: EstadoQuadra, form: FormData):
     return { erro: mensagemDoErro(e, "salvar quadra"), ok: false };
   }
   revalidatePath("/painel");
+  revalidatePath("/painel/quadras");
   revalidatePath("/painel/quadras/[id]", "page");
   return { erro: null, ok: true };
 }
