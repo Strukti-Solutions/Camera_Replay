@@ -969,6 +969,11 @@ video {
   color: var(--sobre-perigo);
 }
 
+.botao-perigo-cheio:hover {
+  background: var(--perigo);
+  filter: brightness(1.08);
+}
+
 /* Caixas dos dias: a linha inteira (48 px) é o alvo de toque. */
 .dias {
   border: 0;

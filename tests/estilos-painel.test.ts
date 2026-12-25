@@ -68,3 +68,8 @@ test("numa tela que cabe inteira, o topo continua transparente sobre a cena", ()
   expect(rolando).toContain("background: transparent");
   expect(GLOBAL).toMatch(/@keyframes topo-escurece \{\s*to \{\s*background: rgb\(8 18 29 \/ 0\.94\);/);
 });
+
+test("botão cheio continua cheio com o ponteiro em cima: .botao:hover trocaria só o fundo, e o texto sumiria", () => {
+  const semHover = ["botao-cheio", "botao-perigo-cheio"].filter((c) => !new RegExp(`\\.${c}:hover\\s*\\{\\s*background:`).test(GLOBAL));
+  expect(semHover).toEqual([]);
+});

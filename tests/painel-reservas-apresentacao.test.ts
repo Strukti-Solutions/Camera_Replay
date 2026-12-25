@@ -1,10 +1,8 @@
 import { expect, test } from "vitest";
 import type { ItemAgenda } from "../app/lib/reservas";
 import {
-  MSG_DONO_NAO_CANCELOU,
   perguntaCancelarDono,
   textoPagamentoDono,
-  MSG_MOTIVO_LONGO,
   dividirAgenda,
   intervaloAgenda,
   linhaItem,
@@ -25,6 +23,7 @@ import {
   comAviso,
   voltaSegura,
 } from "../app/painel/agenda/apresentacao";
+import { MSG_DONO_NAO_CANCELOU, MSG_MOTIVO_LONGO } from "../app/painel/agenda/mensagens";
 
 const AGORA = new Date("2026-10-24T15:00:00Z"); // 12h em São Paulo
 

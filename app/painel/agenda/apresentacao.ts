@@ -12,11 +12,6 @@ export { calendarioDoDono, lerDiaDono, lerMesDono, mesesDoDono, type DiaDoDono }
 export const DIAS_AGENDA = 14;
 export const DIAS_HISTORICO = 30;
 
-export const MSG_MOTIVO_LONGO = "O motivo pode ter até 120 caracteres.";
-export const MSG_DONO_NAO_CANCELOU = "Não foi possível cancelar. A reserva já começou ou não existe mais.";
-export const MSG_BLOQUEIO_NAO_REMOVIDO = "Não foi possível remover. O bloqueio já começou ou não existe mais.";
-export const MSG_TENTE_DE_NOVO = "Não foi possível concluir agora. Tente de novo em instantes.";
-
 // Mensagens fixas por valor exato de ?ok=; o que vier na URL nunca é exibido.
 export function mensagemOkAgenda(valor: string | string[] | undefined): string | null {
   const v = Array.isArray(valor) ? valor[0] : valor;

@@ -40,6 +40,10 @@ export function IconeLupa() {
   );
 }
 
+export function IconeFechar() {
+  return <Traco lado={22}><path d="M6 6l12 12M18 6L6 18" /></Traco>;
+}
+
 export function IconeCalendario() {
   return <Traco lado={22}><path d="M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4" /></Traco>;
 }

@@ -936,6 +936,27 @@ html:has(.pn-casca) {
   text-decoration: none;
 }
 
+/* A âncora e o foco do teclado param abaixo da régua grudada e, com a barra aberta, acima dela. */
+.pn-bloco,
+.pn-nome {
+  scroll-margin-top: 3rem;
+}
+
+.pn-agenda:has(.pn-barra) :is(.pn-bloco, .pn-nome) {
+  scroll-margin-bottom: 10rem;
+}
+
+/* No celular em pé a barra é mais alta, e o bloco para com os vizinhos à vista. */
+@media (max-width: 55.99rem) and (min-height: 34rem) {
+  .pn-bloco {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .pn-agenda:has(.pn-barra) :is(.pn-bloco, .pn-nome) {
+    scroll-margin-bottom: 18.5rem;
+  }
+}
+
 .pn-bloco b {
   display: -webkit-box;
   flex: none;
@@ -1553,6 +1574,279 @@ a.pn-reserva:hover {
 
   .pn-legenda {
     font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Agenda: aviso e barra da escolha ---------- */
+
+.pn-feito {
+  margin-top: 0.75rem;
+  color: var(--sucesso);
+  font-weight: 600;
+}
+
+/* Filha direta da coluna que ocupa a página: gruda embaixo do começo ao fim dela. */
+.pn-barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
+  margin-top: auto;
+  translate: 0 calc(-1 * var(--teclado, 0px));
+}
+
+/* Escura nos dois temas, como a abertura. */
+.pn-barra-miolo {
+  --tinta: #ffffff;
+  --tinta-suave: var(--navy-200);
+  --superficie: var(--navy-900);
+  --borda-campo: var(--navy-300);
+  --realce: rgb(255 255 255 / 0.12);
+  --foco: var(--cyan-400);
+  --perigo: #ff8a80;
+  --sobre-perigo: var(--navy-950);
+  color-scheme: dark;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px 12px 0 0;
+  background: var(--navy-950);
+  box-shadow: 0 0 0 1px var(--navy-700);
+  color: var(--tinta);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pn-barra-miolo {
+    animation: pn-barra-sobe 160ms ease-out;
+  }
+}
+
+@keyframes pn-barra-sobe {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+.pn-barra .pn-mini {
+  flex: none;
+  width: 5rem;
+  height: 3rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pn-barra-texto {
+  flex: 2 1 14rem;
+  min-width: 0;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.pn-barra-texto b {
+  display: block;
+  color: var(--tinta);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* 44 px de toque sem afastar as linhas. */
+.pn-barra-texto a {
+  position: relative;
+  display: inline-block;
+  color: var(--cyan-300);
+  font-weight: 600;
+}
+
+.pn-barra-texto a::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.pn-barra-valor {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.pn-barra-valor strong {
+  display: block;
+  color: var(--tinta);
+  font-size: 1.5rem;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.pn-barra-form {
+  flex: 1 1 30rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+
+.pn-barra-form .campo {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+
+.pn-barra-form .campo label {
+  font-size: 0.875rem;
+}
+
+.pn-barra-form .campo input {
+  width: 100%;
+}
+
+.pn-barra-form .campo ::placeholder {
+  color: var(--navy-300);
+  opacity: 1;
+}
+
+.pn-barra-form .campo:has([aria-invalid]) label {
+  color: var(--perigo);
+}
+
+.pn-barra-form [aria-invalid] {
+  border-color: var(--perigo);
+}
+
+.pn-barra-form .erro-form {
+  flex: 1 1 100%;
+}
+
+.pn-barra-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.pn-barra-estado {
+  padding-inline: 0.5rem;
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.pn-fechar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--alvo);
+  height: var(--alvo);
+  margin-right: -0.75rem;
+  border-radius: 50%;
+  color: var(--tinta);
+}
+
+.pn-fechar:hover {
+  background: var(--realce);
+  color: var(--tinta);
+}
+
+@media (max-width: 55.99rem) {
+  /* Com um campo da barra em foco, o menu sai: onde o teclado encolhe a página, ele subiria
+     junto. A volta tem atraso para o botão não fugir do dedo no toque que tira o foco. É
+     espera, não movimento: por isso vale também com movimento reduzido (!important). */
+  .pn-barra {
+    bottom: var(--abas-altura);
+    margin-inline: calc(-1 * var(--gutter));
+    transition: bottom 0s 300ms !important;
+  }
+
+  .pn-menu {
+    transition: translate 0s 300ms !important;
+  }
+
+  .pn-barra:has(input:focus) {
+    bottom: 0;
+    transition-delay: 0s !important;
+  }
+
+  .pn-casca:has(.pn-barra input:focus) .pn-menu {
+    translate: 0 100%;
+    transition-delay: 0s !important;
+  }
+
+  .pn-barra-miolo {
+    gap: 0.75rem;
+    padding: 0.875rem var(--gutter);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .pn-barra .pn-mini {
+    align-self: flex-start;
+    width: 3.25rem;
+    height: 2rem;
+    margin-top: 0.25rem;
+  }
+
+  .pn-barra-texto {
+    flex: 1 1 7rem;
+    font-size: 0.875rem;
+  }
+
+  .pn-barra-valor strong {
+    font-size: 1.1875rem;
+  }
+
+  /* Fechar fica na primeira linha, ao lado do texto; o motivo, na de baixo. */
+  .pn-fechar {
+    order: 1;
+    align-self: flex-start;
+    margin: -0.5rem -0.75rem 0 -0.5rem;
+  }
+
+  .pn-barra-form {
+    order: 2;
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .pn-barra-acoes {
+    order: 2;
+    flex: 1 1 100%;
+  }
+
+  .pn-barra-form .campo {
+    flex: 1 1 100%;
+  }
+
+  .pn-barra-acoes .botao {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+
+  .pn-barra-estado {
+    padding-inline: 0;
+  }
+}
+
+/* Celular estreito: o valor desce para baixo do texto, e o botão comprido não quebra. */
+@media (max-width: 24.36rem) {
+  .pn-barra-valor {
+    order: 2;
+    flex: 1 1 100%;
+    margin: -0.625rem 0 0 4rem;
+    text-align: left;
+  }
+
+  .pn-barra-valor strong {
+    display: inline;
+    margin-right: 0.375rem;
+  }
+
+  .pn-barra-acoes .botao {
+    flex: 1 1 auto;
   }
 }
 

@@ -7,19 +7,20 @@ import { poolCompartilhado } from "@/app/lib/pool";
 import { agendaDaArena, resumoDoMes } from "@/app/lib/reservas";
 import { tipoDeQuadra } from "@/app/quadro-home";
 import { Abertura } from "./abertura";
+import { AgendaViva } from "./agenda/agenda-viva";
 import { diasDaFaixa, mesesDasContagens } from "./agenda/dias";
+import { lerEscolha } from "./agenda/escolha";
 import { CabecaDoDia, FiltrosDaAgenda } from "./agenda/filtros";
 import {
   blocosDoDia, blocosDoPeriodo, canceladasDoDia, emOrdemDeNome, minutoDeAgora, periodoMostrado, reservasPorPeriodo, resumoDoQuadro,
   tituloDaAgenda,
 } from "./agenda/quadro";
-import { QuadroDoDia } from "./agenda/quadro-do-dia";
-import { lerPedido, linksDaAgenda, type Params } from "./agenda/url";
+import { lerPedido, linksDaAgenda, textoDoAviso, type Params } from "./agenda/url";
 import { camerasDaAbertura, estadoDaCamera } from "./cameras";
 import { CenaParada } from "./cena-parada";
 import { IconeCamera } from "./icones";
 import { exigirSessao } from "./sessao-atual";
-import { mesEmTexto, textoValor } from "./textos";
+import { diaNaBarra, mesEmTexto, textoValor } from "./textos";
 
 export const dynamic = "force-dynamic";
 
@@ -107,39 +108,48 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
       </Abertura>
       <div className="miolo-largo pn-corpo pn-agenda">
         <FiltrosDaAgenda pedido={pedido} links={links} agora={agora} porDia={porDia} quadras={quadras} />
-        <section className="pn-quadro-area" aria-labelledby="dia-titulo">
-          <CabecaDoDia
-            dia={dia}
-            hoje={dia === hoje}
-            resumo={resumoDoQuadro(periodo, blocosDoPeriodo(periodo, blocos, minuto), passou)}
-            periodo={periodo}
-            contagens={contagens}
-            naFaixa={pedido.mes === null && diasDaFaixa(agora, porDia, dia).some((d) => d.escolhido)}
-            links={links}
-          />
-          <QuadroDoDia
-            quadras={mostradas.map((q) => ({ id: q.id, nome: q.nome, esporte: q.esporte, tipo: q.tipo, camera: estadoDaCamera(q) }))}
-            blocos={blocos}
-            periodo={periodo}
-            minuto={minuto}
-            passou={passou}
-            diaDaSemana={diaDaSemana(dia)}
-          />
-        </section>
-        {canceladas.length > 0 && (
-          <section className="pn-canceladas" aria-labelledby="canceladas-titulo">
-            <h2 id="canceladas-titulo">{dia === hoje ? "Canceladas hoje" : "Canceladas neste dia"}</h2>
-            <ul>
-              {canceladas.map((c) => (
-                <li key={c.id}>
-                  <b>{c.jogador}</b>
-                  <span>{c.onde}</span>
-                  <span>{c.motivo}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <AgendaViva
+          dados={{
+            quadras: mostradas.map((q) => ({ id: q.id, nome: q.nome, esporte: q.esporte, tipo: q.tipo, camera: estadoDaCamera(q) })),
+            blocos,
+            periodo,
+            minuto,
+            passou,
+            diaDaSemana: diaDaSemana(dia),
+            dia,
+            base: links.base,
+            volta: links.volta,
+            quando: diaNaBarra(dia, agora),
+            inicial: lerEscolha(pedido, blocos),
+            aviso: textoDoAviso(pedido.aviso),
+          }}
+          cabeca={
+            <CabecaDoDia
+              dia={dia}
+              hoje={dia === hoje}
+              resumo={resumoDoQuadro(periodo, blocosDoPeriodo(periodo, blocos, minuto), passou)}
+              periodo={periodo}
+              contagens={contagens}
+              naFaixa={pedido.mes === null && diasDaFaixa(agora, porDia, dia).some((d) => d.escolhido)}
+              links={links}
+            />
+          }
+        >
+          {canceladas.length > 0 && (
+            <section className="pn-canceladas" aria-labelledby="canceladas-titulo">
+              <h2 id="canceladas-titulo">{dia === hoje ? "Canceladas hoje" : "Canceladas neste dia"}</h2>
+              <ul>
+                {canceladas.map((c) => (
+                  <li key={c.id}>
+                    <b>{c.jogador}</b>
+                    <span>{c.onde}</span>
+                    <span>{c.motivo}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </AgendaViva>
       </div>
     </main>
   );
