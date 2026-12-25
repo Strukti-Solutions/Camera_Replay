@@ -51,7 +51,7 @@ export function periodoDoInicio(inicio: number): PeriodoDoDia {
 }
 
 // Minutos de um item dentro do dia em que ele começa; quem vira o dia vai até as 24h.
-function minutosDoItem(i: ItemAgenda): { dia: string; inicio: number; fim: number } {
+export function minutosDoItem(i: ItemAgenda): { dia: string; inicio: number; fim: number } {
   const de = partesDoInstante(i.inicio), ate = partesDoInstante(i.fim);
   return { dia: de.dia, inicio: de.minuto, fim: ate.dia === de.dia ? ate.minuto : 1440 };
 }

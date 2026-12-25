@@ -14,12 +14,12 @@ import type { LinksDaAgenda, PedidoAgenda } from "./url";
 // Dia, mês, quadra, busca e período: só links e um formulário GET, desenhados no
 // servidor. Tudo funciona sem JavaScript; com ele, a tela não pula para o topo.
 
-// Muda a tela sem sair do lugar, e acusa o toque enquanto ela não chega.
-function Ir({
-  href, atual = false, rotulo, className, children,
-}: { href: string; atual?: boolean; rotulo?: string; className?: string; children: ReactNode }) {
+// Muda a tela sem sair do lugar (a não ser que `rolar`), e acusa o toque enquanto ela não chega.
+export function Ir({
+  href, atual = false, rotulo, rolar = false, className, children,
+}: { href: string; atual?: boolean; rotulo?: string; rolar?: boolean; className?: string; children: ReactNode }) {
   return (
-    <Link href={href} scroll={false} prefetch={false} className={className} aria-label={rotulo} aria-current={atual ? "true" : undefined}>
+    <Link href={href} scroll={rolar} prefetch={false} className={className} aria-label={rotulo} aria-current={atual ? "true" : undefined}>
       {children}
       <Toque />
     </Link>
@@ -52,12 +52,14 @@ function DezDias({ dia, links, agora, porDia }: { dia: string; links: LinksDaAge
   );
 }
 
-function SetaDoMes({ para, mes, links, agora }: { para: "antes" | "depois"; mes: string; links: LinksDaAgenda; agora: Date }) {
-  const destino = mesVizinho(mes, para === "antes" ? -1 : 1, agora);
+// O mês ou a página ao lado. Sem `href` acabou: fica só o desenho, apagado.
+export function Seta({
+  para, href, rotulo, rolar,
+}: { para: "antes" | "depois"; href: string | null; rotulo: string; rolar?: boolean }) {
   const icone = <IconeSeta para={para} />;
-  if (destino === null) return <span className="pn-seta pn-seta-apagada">{icone}</span>;
+  if (href === null) return <span className="pn-seta pn-seta-apagada">{icone}</span>;
   return (
-    <Ir href={links.mes(destino)} className="pn-seta" rotulo={para === "antes" ? "Mês anterior" : "Próximo mês"}>
+    <Ir href={href} className="pn-seta" rotulo={rotulo} rolar={rolar}>
       {icone}
     </Ir>
   );
@@ -89,14 +91,18 @@ function MesInteiro({
   dia, mes, links, agora, porDia,
 }: { dia: string; mes: string; links: LinksDaAgenda; agora: Date; porDia: Contagens }) {
   const dias = calendarioDoDono(mes, porDia, dia, agora).flat().filter((d) => d.doMes);
+  const aoLado = (passo: -1 | 1) => {
+    const vizinho = mesVizinho(mes, passo, agora);
+    return vizinho && links.mes(vizinho);
+  };
   return (
     <nav aria-label="Dia">
       <div className="pn-mes-cabeca">
         <h2>
           {comMaiuscula(mesEmTexto(mes))} de {mes.slice(0, 4)}
         </h2>
-        <SetaDoMes para="antes" mes={mes} links={links} agora={agora} />
-        <SetaDoMes para="depois" mes={mes} links={links} agora={agora} />
+        <Seta para="antes" rotulo="Mês anterior" href={aoLado(-1)} />
+        <Seta para="depois" rotulo="Próximo mês" href={aoLado(1)} />
       </div>
       <p className="pn-mes-nomes" aria-hidden="true">
         {NOME_CURTO.map((nome) => (

@@ -41,7 +41,7 @@ test("volta segura: só a própria agenda, inclusive com nome estranho na busca"
   const nome = "João d'Ávila (50%) _\"x\" 🎾", estranha = hrefAgenda({ busca: nome }, HOJE);
   expect(voltaSegura(estranha)).toBe(estranha);
   expect(ler(Object.fromEntries(new URL(`https://x${estranha}`).searchParams)).busca).toBe(nome);
-  for (const ruim of ["/painel/reservas?dia=2027-01-15", "/painel/quadras", "//evil.com", "https://evil.com/painel", "/painel?x=<b>", "/painel#x", null]) expect(voltaSegura(ruim)).toBe("/painel");
+  for (const ruim of ["/painel/reservas?dia=2027-01-15", "/painel/quadras", "//evil.com", "https://evil.com/painel", "/painel?x=<b>", "/painel#x", "/painel/../../x", "/painel?busca=a+b&x=//evil.com", null]) expect(voltaSegura(ruim)).toBe("/painel");
 });
 
 test("aviso: troca o anterior, fecha a barra e tem texto fixo", () => {

@@ -68,29 +68,8 @@ html:has(.pn-casca) {
 
 /* Nome de quadra comprido e sem espaço não alarga a página. */
 .pn-corpo h3,
-.pn-corpo .ag-cx > strong,
 .pn-corpo .confirmar-caixa > p {
   overflow-wrap: anywhere;
-}
-
-/* A confirmação da Agenda abre por cima e não estica a página: no fim da tela, os
-   botões dela ficariam atrás do menu de baixo. Isto dá a rolagem que falta. */
-.pn-corpo .ag-cx .confirmar-caixa::after,
-.pn-corpo .ag-grupo-topo .confirmar-caixa::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  width: 1px;
-  height: calc(var(--abas-altura) + 0.5rem);
-}
-
-/* "Bloquear o dia todo": presa ao botão, no celular a caixa saía pela esquerda. */
-.pn-corpo .ag-grupo-topo {
-  position: relative;
-}
-
-.pn-corpo .ag-grupo-topo .confirmar {
-  position: static;
 }
 
 /* ---------- Topo e menu ---------- */
@@ -447,7 +426,8 @@ html:has(.pn-casca) {
 .pn-periodos,
 .pn-regua ol,
 .pn-faixa,
-.pn-canceladas ul {
+.pn-canceladas ul,
+.pn-achadas {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -774,6 +754,12 @@ html:has(.pn-casca) {
 
 .pn-cabeca h2 {
   font-size: 1.375rem;
+}
+
+/* O nome buscado aparece no título, e pode vir comprido e sem espaço. */
+.pn-cabeca > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .pn-cabeca p {
@@ -1304,9 +1290,14 @@ a.pn-reserva:hover {
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
     overflow-x: auto;
-    /* À direita, o espaço de "Mês" e da lupa. */
-    scroll-padding-inline: var(--gutter) calc(4.25rem + var(--gutter));
+    /* À direita, o espaço de "Mês" e da lupa. À esquerda, um pedaço da opção anterior:
+       é o que mostra que dá para voltar. Nos dias, ela inteira. */
+    scroll-padding-inline: calc(2.5rem + var(--gutter)) calc(4.25rem + var(--gutter));
     scrollbar-width: none;
+  }
+
+  .pn-dias {
+    scroll-padding-left: calc(5.5rem + var(--gutter));
   }
 
   .pn-dias li {
@@ -1574,6 +1565,87 @@ a.pn-reserva:hover {
 
   .pn-legenda {
     font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Agenda: busca por jogador ---------- */
+
+/* Uma grade só para a lista inteira: as colunas ficam alinhadas mesmo na linha sem botão. */
+.pn-achadas {
+  display: grid;
+  grid-template-columns: 5rem minmax(9rem, 1.2fr) minmax(12rem, 2fr) minmax(8rem, 1fr) auto;
+  column-gap: 1.125rem;
+  margin-top: 0.5rem;
+}
+
+.pn-achadas li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.pn-achadas .pn-mini {
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.pn-achadas b {
+  font-weight: 600;
+}
+
+.pn-achada-situacao {
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-block: 1.25rem 2.5rem;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-achadas {
+    display: block;
+  }
+
+  .pn-achadas li {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    gap: 0.125rem 0.875rem;
+  }
+
+  .pn-achadas .pn-mini {
+    grid-row: 1 / span 3;
+    height: 2.5rem;
+  }
+
+  .pn-achadas b,
+  .pn-achadas li > span:not(.pn-mini) {
+    grid-column: 2;
+  }
+
+  .pn-achadas .botao {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+  }
+}
+
+/* Celular estreito: o botão desce, para o texto não virar uma tira. */
+@media (max-width: 24.36rem) {
+  .pn-achadas .botao {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 0.375rem;
   }
 }
 

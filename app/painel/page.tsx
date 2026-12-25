@@ -4,10 +4,11 @@ import { diaDaSemana, hojeLocal } from "@/app/lib/disponibilidade";
 import { horariosDaArena } from "@/app/lib/horarios-quadra";
 import { listarQuadras } from "@/app/lib/painel";
 import { poolCompartilhado } from "@/app/lib/pool";
-import { agendaDaArena, resumoDoMes } from "@/app/lib/reservas";
+import { agendaDaArena, BUSCA_POR_PAGINA, buscarNaAgenda, resumoDoMes } from "@/app/lib/reservas";
 import { tipoDeQuadra } from "@/app/quadro-home";
 import { Abertura } from "./abertura";
 import { AgendaViva } from "./agenda/agenda-viva";
+import { achadas, paginaDaBusca } from "./agenda/busca";
 import { diasDaFaixa, mesesDasContagens } from "./agenda/dias";
 import { lerEscolha } from "./agenda/escolha";
 import { CabecaDoDia, FiltrosDaAgenda } from "./agenda/filtros";
@@ -15,6 +16,8 @@ import {
   blocosDoDia, blocosDoPeriodo, canceladasDoDia, emOrdemDeNome, minutoDeAgora, periodoMostrado, reservasPorPeriodo, resumoDoQuadro,
   tituloDaAgenda,
 } from "./agenda/quadro";
+import { RecarregaAoVoltar } from "./agenda/recarrega";
+import { ResultadoDaBusca } from "./agenda/resultado";
 import { lerPedido, linksDaAgenda, textoDoAviso, type Params } from "./agenda/url";
 import { camerasDaAbertura, estadoDaCamera } from "./cameras";
 import { CenaParada } from "./cena-parada";
@@ -48,11 +51,12 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
 
   const quadras = emOrdemDeNome(cadastradas).map((q) => ({ ...q, tipo: tipoDeQuadra(q.esporte || q.nome) }));
   const pedido = lerPedido(await searchParams, quadras, agora);
-  const { dia } = pedido;
+  const { dia, busca } = pedido;
   const hoje = hojeLocal(agora);
   const links = linksDaAgenda(pedido, hoje);
-  const [itens, ...resumos] = await Promise.all([
+  const [itens, achado, ...resumos] = await Promise.all([
     agendaDaArena(db, arenaId, agora, { de: dia, ate: dia }),
+    busca === null ? null : paginaDaBusca((n) => buscarNaAgenda(db, arenaId, busca, n, agora, pedido.quadra), pedido.pagina, BUSCA_POR_PAGINA),
     ...mesesDasContagens(agora, pedido.mes).map((mes) => resumoDoMes(db, arenaId, pedido.quadra, mes, agora)),
   ]);
   const { semana, aReceberCentavos } = resumos[0]; // o mês atual é sempre o primeiro
@@ -108,48 +112,61 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
       </Abertura>
       <div className="miolo-largo pn-corpo pn-agenda">
         <FiltrosDaAgenda pedido={pedido} links={links} agora={agora} porDia={porDia} quadras={quadras} />
-        <AgendaViva
-          dados={{
-            quadras: mostradas.map((q) => ({ id: q.id, nome: q.nome, esporte: q.esporte, tipo: q.tipo, camera: estadoDaCamera(q) })),
-            blocos,
-            periodo,
-            minuto,
-            passou,
-            diaDaSemana: diaDaSemana(dia),
-            dia,
-            base: links.base,
-            volta: links.volta,
-            quando: diaNaBarra(dia, agora),
-            inicial: lerEscolha(pedido, blocos),
-            aviso: textoDoAviso(pedido.aviso),
-          }}
-          cabeca={
-            <CabecaDoDia
-              dia={dia}
-              hoje={dia === hoje}
-              resumo={resumoDoQuadro(periodo, blocosDoPeriodo(periodo, blocos, minuto), passou)}
-              periodo={periodo}
-              contagens={contagens}
-              naFaixa={pedido.mes === null && diasDaFaixa(agora, porDia, dia).some((d) => d.escolhido)}
-              links={links}
-            />
-          }
-        >
-          {canceladas.length > 0 && (
-            <section className="pn-canceladas" aria-labelledby="canceladas-titulo">
-              <h2 id="canceladas-titulo">{dia === hoje ? "Canceladas hoje" : "Canceladas neste dia"}</h2>
-              <ul>
-                {canceladas.map((c) => (
-                  <li key={c.id}>
-                    <b>{c.jogador}</b>
-                    <span>{c.onde}</span>
-                    <span>{c.motivo}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </AgendaViva>
+        {busca !== null && achado !== null ? (
+          <ResultadoDaBusca
+            termo={busca}
+            achadas={achadas(achado.itens, pedido.quadra, agora)}
+            total={achado.total}
+            pagina={achado.pagina}
+            paginas={achado.paginas}
+            quadras={quadras}
+            links={links}
+          />
+        ) : (
+          <AgendaViva
+            dados={{
+              quadras: mostradas.map((q) => ({ id: q.id, nome: q.nome, esporte: q.esporte, tipo: q.tipo, camera: estadoDaCamera(q) })),
+              blocos,
+              periodo,
+              minuto,
+              passou,
+              diaDaSemana: diaDaSemana(dia),
+              dia,
+              base: links.base,
+              volta: links.volta,
+              quando: diaNaBarra(dia, agora),
+              inicial: lerEscolha(pedido, blocos),
+              aviso: textoDoAviso(pedido.aviso),
+            }}
+            cabeca={
+              <CabecaDoDia
+                dia={dia}
+                hoje={dia === hoje}
+                resumo={resumoDoQuadro(periodo, blocosDoPeriodo(periodo, blocos, minuto), passou)}
+                periodo={periodo}
+                contagens={contagens}
+                naFaixa={pedido.mes === null && diasDaFaixa(agora, porDia, dia).some((d) => d.escolhido)}
+                links={links}
+              />
+            }
+          >
+            {canceladas.length > 0 && (
+              <section className="pn-canceladas" aria-labelledby="canceladas-titulo">
+                <h2 id="canceladas-titulo">{dia === hoje ? "Canceladas hoje" : "Canceladas neste dia"}</h2>
+                <ul>
+                  {canceladas.map((c) => (
+                    <li key={c.id}>
+                      <b>{c.jogador}</b>
+                      <span>{c.onde}</span>
+                      <span>{c.motivo}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </AgendaViva>
+        )}
+        <RecarregaAoVoltar />
       </div>
     </main>
   );
