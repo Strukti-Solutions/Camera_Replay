@@ -33,7 +33,7 @@ test("na página larga, cartões e lances ficam lado a lado", () => {
 });
 
 test("nome de quadra comprido e sem espaço quebra em vez de alargar a página", () => {
-  for (const s of ["h3", ".confirmar-caixa > p"]) expect(regra(`.pn-corpo ${s}`)).toContain("overflow-wrap: anywhere");
+  for (const s of [".pn-corpo h3", ".pn-corpo .confirmar-caixa > p", ".pn-abertura-linha", ".pn-planta h2"]) expect(regra(s)).toContain("overflow-wrap: anywhere");
   // Só a pergunta: na caixa inteira, o texto dos botões sai partido ("Bloque / ar").
   expect(regra(".pn-corpo .confirmar-caixa")).not.toContain("overflow-wrap");
 });

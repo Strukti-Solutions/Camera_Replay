@@ -34,12 +34,17 @@ const DESENHO: Record<"society" | "areia" | "padel", React.ReactNode> = {
   ),
 };
 
+// Só o chão e as linhas, em 200 x 120, para quem desenha mais coisa em volta.
+export function PisoDaQuadra({ tipo }: { tipo: TipoDeQuadra }) {
+  return DESENHO[tipo === "beach" || tipo === "volei" ? "areia" : tipo];
+}
+
 // Quadra vista de cima, só para reconhecer o esporte de relance. `camera` marca
 // a quadra que tem replay. É decoração: o texto ao lado diz as duas coisas.
 export function MiniaturaDaQuadra({ tipo, camera = false }: { tipo: TipoDeQuadra; camera?: boolean }) {
   return (
     <svg className="qh-miniatura" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {DESENHO[tipo === "beach" || tipo === "volei" ? "areia" : tipo]}
+      <PisoDaQuadra tipo={tipo} />
       {camera && (
         <g transform="translate(152 6) scale(1.35)">
           <rect width="29" height="21" rx="4" fill="#08121d" />
