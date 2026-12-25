@@ -61,3 +61,10 @@ test("tema escuro automático e escolhido têm as mesmas variáveis", () => {
   expect(automatico).toContain("--");
   expect(limpo(/:root\[data-tema="escuro"\] \.pn-casca \{([^}]*)\}/)).toBe(automatico);
 });
+
+// Sem rolagem, a linha do tempo não anda e o que vale é o fundo de base.
+test("numa tela que cabe inteira, o topo continua transparente sobre a cena", () => {
+  const rolando = /@supports \(animation-timeline: scroll\(\)\)[\s\S]*?\.topo-sobre \{([^}]*)\}/.exec(GLOBAL)?.[1];
+  expect(rolando).toContain("background: transparent");
+  expect(GLOBAL).toMatch(/@keyframes topo-escurece \{\s*to \{\s*background: rgb\(8 18 29 \/ 0\.94\);/);
+});

@@ -200,6 +200,7 @@ html:has(.pn-casca) {
 .pn-abertura {
   --link: var(--navy-200);
   --foco: var(--cyan-400);
+  --perigo: #ff8a80;
   position: relative;
   overflow: hidden;
   padding: calc(var(--topo-altura) + 1.375rem) 0 1.875rem;
@@ -232,9 +233,1326 @@ html:has(.pn-casca) {
   text-decoration: underline;
 }
 
+.pn-abertura-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 0.625rem;
+  color: var(--navy-200);
+}
+
+.pn-abertura-linha b {
+  color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Com a quadra à noite, o painel da tela sobe por cima do pé da abertura. */
+.pn-abertura:has(.pn-cena) {
+  padding-bottom: 7.125rem;
+}
+
+/* O texto não tampa os avisos da cena, que ficam atrás dele. */
+.pn-abertura:has(.pn-cena) .pn-abertura-texto {
+  pointer-events: none;
+}
+
+.pn-abertura:has(.pn-cena) .pn-abertura-texto > * {
+  width: fit-content;
+  pointer-events: auto;
+}
+
+.pn-cena {
+  position: absolute;
+  inset: 0;
+}
+
+.pn-cena-arte {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(80rem, 100%, 100rem);
+  aspect-ratio: 2.2;
+  transform: translateX(-50%);
+}
+
+.pn-cena-arte img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Avisos da câmera, dos dois lados do poste. */
+.pn-aviso {
+  position: absolute;
+  top: 22%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 12rem;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-shadow: 0 1px 6px var(--navy-950), 0 0 2px var(--navy-950);
+}
+
+.pn-aviso svg,
+.pn-abertura-aviso svg {
+  flex: none;
+}
+
+.pn-aviso::after {
+  content: "";
+  position: absolute;
+  inset: -16px -10px;
+}
+
+.pn-aviso:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.pn-aviso-parada,
+.pn-aviso-parada:hover {
+  left: calc(var(--poste) * 100%);
+  color: var(--perigo);
+  translate: calc(-100% - 12px) -100%;
+}
+
+.pn-aviso-no-ar {
+  left: 73%;
+  translate: 12px -100%;
+}
+
+.pn-aviso-no-ar svg {
+  color: var(--cyan-300);
+}
+
+.pn-cena-society .pn-aviso-no-ar {
+  left: 64.9%;
+}
+
+/* Onde fica a câmera da esquerda, em fração da largura da imagem. */
+.pn-abertura {
+  --poste: 0.69;
+}
+
+.pn-abertura:has(.pn-cena-society) {
+  --poste: 0.556;
+}
+
+/* Até aqui o título e o aviso não cabem lado a lado: ele desce para baixo dos números. */
+@media (max-width: 68.99rem) {
+  .pn-aviso-parada {
+    display: none;
+  }
+
+  .pn-abertura-aviso {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    margin-block: -0.375rem;
+    color: var(--perigo);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .pn-abertura-aviso:hover {
+    color: var(--perigo);
+    text-decoration: underline;
+  }
+}
+
+/* O título para antes do poste. */
+@media (min-width: 56rem) {
+  .pn-abertura:has(.pn-cena) h1 {
+    max-width: calc(50vw + (var(--poste) - 0.5) * clamp(80rem, 100vw, 100rem) - var(--folga, 1.25rem) - max(var(--gutter), 50vw - var(--largura-larga) / 2 + var(--gutter)));
+  }
+}
+
+/* E antes do aviso, quando há um: 12rem dele, 12px até o poste e a folga. */
+@media (min-width: 69rem) {
+  .pn-abertura:has(.pn-aviso-parada) {
+    --folga: 14rem;
+  }
+
+  .pn-abertura-aviso {
+    display: none;
+  }
+}
+
 @media (max-width: 55.99rem) {
   .pn-abertura {
     padding: calc(var(--topo-altura) + 0.5rem) 0 1.25rem;
+  }
+
+  .pn-abertura:has(.pn-cena) {
+    padding-bottom: 1.875rem;
+  }
+
+  .pn-abertura-linha {
+    gap: 0.125rem 0.875rem;
+    margin-top: 0.375rem;
+    /* 14 px: os dois números cabem numa linha até em dezembro, e o quadro sobe. */
+    font-size: 0.875rem;
+    line-height: 1.55;
+    text-shadow: 0 1px 6px var(--navy-950), 0 0 2px var(--navy-950);
+  }
+
+  /* À direita, sumindo por baixo do texto. */
+  .pn-cena-arte {
+    top: 1.5rem;
+    right: min(-9rem, calc(100vw - 33.25rem));
+    left: auto;
+    width: 32rem;
+    transform: none;
+  }
+
+  .pn-cena-arte img {
+    mask-image: linear-gradient(90deg, transparent 8%, #000 52%);
+  }
+
+  .pn-aviso {
+    display: none;
+  }
+}
+
+/* ---------- Agenda: dia, quadra e busca ---------- */
+
+.pn-agenda {
+  display: flex;
+  flex-direction: column;
+}
+
+.pn-painel {
+  position: relative;
+  z-index: 3;
+  margin-top: -5.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.pn-dias,
+.pn-chips,
+.pn-mes,
+.pn-periodos,
+.pn-regua ol,
+.pn-faixa,
+.pn-canceladas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn-dias a,
+.pn-chips a,
+.pn-mes a,
+.pn-periodos a {
+  position: relative;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.pn-dias {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.pn-dias a {
+  display: block;
+  padding: 0.625rem 0.25rem 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.pn-dias span {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.pn-dias b {
+  display: block;
+  font-size: 1.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.pn-dias a:hover,
+.pn-chips a:hover,
+.pn-mes a:hover {
+  border-color: var(--borda-campo);
+}
+
+.pn-dias [aria-current],
+.pn-mes [aria-current],
+.pn-periodos [aria-current] {
+  border-color: var(--primario);
+  background: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.pn-dias [aria-current] span,
+.pn-mes [aria-current] b,
+.pn-mes [aria-current] span,
+.pn-periodos [aria-current] span {
+  color: inherit;
+}
+
+.pn-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.125rem;
+}
+
+.pn-filtros > nav {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.pn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pn-chips li {
+  max-width: 100%;
+}
+
+.pn-chips a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--alvo);
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-botao);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.pn-chips .pn-chip-quadra {
+  padding-left: 0.375rem;
+}
+
+.pn-chips .pn-mini {
+  flex: none;
+  width: 2.75rem;
+  height: 1.75rem;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+/* Nome comprido demais: o botão corta, e o leitor de tela ainda ouve inteiro. */
+.pn-chip-nome {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pn-chips [aria-current] {
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+
+/* Listas que rolam de lado cortariam o contorno do foco por fora. */
+.pn-dias a:focus-visible,
+.pn-chips a:focus-visible,
+.pn-periodos a:focus-visible {
+  outline-offset: -3px;
+}
+
+.pn-dias [aria-current]:focus-visible,
+.pn-periodos [aria-current]:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* O toque foi recebido e a tela nova está a caminho. */
+.pn-toque {
+  position: absolute;
+  inset: auto 25% 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+}
+
+.pn-toque-aceso {
+  animation: pn-toque-pulsa 700ms ease-in-out 120ms infinite alternate;
+}
+
+@keyframes pn-toque-pulsa {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-toque-aceso {
+    animation: pn-toque-pulsa 1ms linear 120ms forwards;
+  }
+}
+
+.pn-busca {
+  position: relative;
+  width: 12.5rem;
+}
+
+.pn-busca input {
+  width: 100%;
+  min-height: var(--alvo);
+  padding: 0.375rem 3rem 0.375rem 0.875rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-botao);
+  appearance: none;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.pn-busca input::placeholder {
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+.pn-busca input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.pn-busca button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-botao);
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.pn-busca button:hover {
+  color: var(--link);
+}
+
+.pn-filtros .botao {
+  position: relative;
+  padding-inline: 1.125rem;
+  border: 1px solid var(--borda-campo);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+/* O mês inteiro, no lugar dos dez dias. */
+.pn-mes-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.pn-mes-cabeca h2 {
+  flex: 1;
+  font-size: 1.375rem;
+}
+
+.pn-seta {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-botao);
+  color: var(--tinta);
+}
+
+.pn-seta:hover {
+  background: var(--realce);
+}
+
+.pn-seta-apagada,
+.pn-seta-apagada:hover {
+  border-color: var(--borda);
+  background: none;
+  color: var(--borda-campo);
+}
+
+.pn-mes,
+.pn-mes-nomes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.pn-mes-nomes {
+  margin-bottom: 0.375rem;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.pn-mes a,
+.pn-mes-fora {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  line-height: 1.2;
+}
+
+.pn-mes b {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-mes a > span {
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.pn-mes .pn-mes-passou b,
+.pn-mes-fora b {
+  color: var(--tinta-suave);
+  font-weight: 400;
+}
+
+/* Fora do que dá para reservar ou consultar. */
+.pn-mes-fora {
+  border-color: transparent;
+}
+
+.pn-mes .pn-mes-hoje {
+  border-color: var(--link);
+}
+
+/* ---------- Agenda: o quadro ---------- */
+
+.pn-quadro-area {
+  margin-top: 1.75rem;
+}
+
+.pn-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.pn-cabeca h2 {
+  font-size: 1.375rem;
+}
+
+.pn-cabeca p {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.pn-periodos {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-botao);
+}
+
+.pn-periodos a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pn-periodos span {
+  color: var(--tinta-suave);
+  font-weight: 400;
+}
+
+.pn-periodos a:not([aria-current]):hover {
+  background: var(--realce);
+}
+
+.pn-mini {
+  display: block;
+}
+
+.pn-regua {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.pn-regua li {
+  position: absolute;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pn-regua .pn-regua-agora {
+  z-index: 1;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: var(--link);
+  color: var(--fundo);
+  font-weight: 600;
+}
+
+.pn-quem {
+  position: relative;
+  display: grid;
+  line-height: 1.4;
+}
+
+.pn-quem .pn-mini {
+  overflow: hidden;
+}
+
+.pn-quem h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+}
+
+.pn-nome {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pn-nome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pn-quem:hover .pn-nome {
+  text-decoration: underline;
+}
+
+.pn-esporte {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.pn-selo {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.pn-selo-no-ar {
+  color: var(--link);
+}
+
+.pn-selo-sem-sinal {
+  color: var(--perigo);
+}
+
+.pn-faixa,
+.pn-regua ol {
+  position: relative;
+}
+
+.pn-faixa > li {
+  position: absolute;
+}
+
+/* A hora de agora, por trás dos blocos para nunca riscar um texto. */
+.pn-quadro-hoje .pn-faixa::before {
+  content: "";
+  position: absolute;
+  background: var(--link);
+}
+
+/* O horário reservado acende na cor do piso da quadra. */
+.pn-linha[data-piso="grama"] {
+  --piso: #1f6b4c;
+  --sobre-piso: #ffffff;
+}
+
+.pn-linha[data-piso="areia"] {
+  --piso: #c79f62;
+  --sobre-piso: var(--navy-950);
+}
+
+.pn-linha[data-piso="padel"] {
+  --piso: #0c57ad;
+  --sobre-piso: #ffffff;
+}
+
+.pn-bloco {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--raio-botao);
+  color: var(--tinta);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.pn-bloco b {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* O que não cabe na altura do bloco some inteiro, primeiro o horário e depois o valor:
+   a coluna enche de baixo para cima e quebra para fora da vista. O ::before é o
+   primeiro da fila, para que até o valor possa ir embora. */
+.pn-detalhe {
+  display: flex;
+  flex-flow: column-reverse wrap;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pn-detalhe::before {
+  content: "";
+  width: 100%;
+}
+
+.pn-detalhe > span {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --feito é a parte já jogada, escurecida. */
+.pn-reserva {
+  background: linear-gradient(var(--correr), rgb(8 18 29 / 0.3) 0 var(--feito), transparent var(--feito)) var(--piso);
+  color: var(--sobre-piso);
+}
+
+.pn-linha[data-piso="areia"] .pn-reserva {
+  background-image: linear-gradient(var(--correr), rgb(8 18 29 / 0.2) 0 var(--feito), transparent var(--feito));
+}
+
+a.pn-reserva:hover {
+  background-color: color-mix(in srgb, var(--piso) 88%, #ffffff);
+}
+
+.pn-linha .pn-passou {
+  background: color-mix(in srgb, var(--piso) var(--passou), var(--fundo));
+  color: var(--tinta-suave);
+}
+
+.pn-linha a.pn-passou:hover {
+  background: color-mix(in srgb, var(--piso) calc(var(--passou) + 12%), var(--fundo));
+}
+
+.pn-livre {
+  border-color: var(--livre-borda);
+  text-align: center;
+}
+
+.pn-livre:hover {
+  border-color: var(--link);
+  background: var(--realce);
+}
+
+.pn-bloqueio {
+  --risco: color-mix(in srgb, var(--borda-selo) 16%, transparent);
+  border-color: var(--borda);
+  background: repeating-linear-gradient(135deg, var(--risco) 0 5px, transparent 5px 11px) var(--fundo);
+}
+
+.pn-bloqueio:hover {
+  border-color: var(--borda-campo);
+}
+
+.pn-vago {
+  border: 1px dashed var(--borda);
+  background: var(--fundo);
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.pn-vago b {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* O que a barra de baixo está mostrando. */
+.pn-faixa > .pn-escolhido {
+  z-index: 1;
+}
+
+.pn-escolhido .pn-bloco {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.pn-escolhido .pn-livre,
+.pn-escolhido .pn-livre:hover {
+  border-color: var(--primario);
+  background: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.pn-sem-horario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.pn-sem-horario a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+.pn-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-block: 0.875rem;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.pn-canceladas {
+  margin-block: 1rem 2.5rem;
+}
+
+.pn-canceladas h2 {
+  font-size: 1.1875rem;
+}
+
+.pn-canceladas li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.pn-canceladas b {
+  font-weight: 600;
+}
+
+.pn-canceladas span {
+  color: var(--tinta-suave);
+}
+
+/* Computador: uma linha por quadra, com as horas correndo para a direita. */
+@media (min-width: 56rem) {
+  .pn-dias-mes,
+  .pn-chips-lupa {
+    display: none;
+  }
+
+  .pn-quadro {
+    --correr: 90deg;
+  }
+
+  .pn-regua,
+  .pn-linha {
+    display: grid;
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    gap: 1.125rem;
+    align-items: center;
+  }
+
+  .pn-regua {
+    position: sticky;
+    top: var(--topo-altura);
+    z-index: 4;
+    padding: 0.75rem 0 0.25rem;
+    background: var(--fundo);
+  }
+
+  .pn-quadro-sem-regua .pn-regua {
+    display: none;
+  }
+
+  .pn-regua ol {
+    grid-column: 2;
+    height: 1.4em;
+  }
+
+  .pn-regua li {
+    left: var(--de);
+    padding-left: 2px;
+  }
+
+  .pn-regua .pn-regua-agora {
+    left: var(--agora);
+    translate: -50%;
+  }
+
+  .pn-linha {
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .pn-quem {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: center;
+    padding-block: 0.8125rem;
+  }
+
+  .pn-quem .pn-mini {
+    height: 4.125rem;
+    border-radius: 6px;
+  }
+
+  .pn-quem h3 {
+    font-size: 1.0625rem;
+  }
+
+  .pn-faixa {
+    height: 5.75rem;
+  }
+
+  .pn-faixa > li {
+    inset-block: 0.625rem;
+    left: var(--de);
+    width: calc(var(--tam) - 6px);
+  }
+
+  .pn-quadro-hoje .pn-faixa::before {
+    inset-block: 0;
+    left: var(--agora);
+    width: 2px;
+    margin-left: -1px;
+  }
+
+  .pn-cortado .pn-bloco {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .pn-sem-horario {
+    min-height: 5.75rem;
+  }
+
+  /* Horários curtos demais para a régua: um ao lado do outro, cada um com a sua hora. */
+  .pn-linha-corrida .pn-faixa {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.375rem;
+    height: auto;
+    padding-block: 0.625rem;
+  }
+
+  .pn-linha-corrida .pn-faixa::before {
+    content: none;
+  }
+
+  .pn-linha-corrida .pn-faixa > li {
+    position: static;
+    width: auto;
+    height: 4.5rem;
+  }
+
+  .pn-linha-corrida .pn-bloco b {
+    -webkit-line-clamp: 1;
+  }
+
+  .pn-linha-corrida .pn-cortado .pn-bloco {
+    border-radius: var(--raio-botao);
+  }
+}
+
+/* Telas médias: a coluna das quadras cede lugar aos horários. */
+@media (min-width: 56rem) and (max-width: 68.99rem) {
+  .pn-regua,
+  .pn-linha {
+    grid-template-columns: 12.75rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .pn-quem {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .pn-quem .pn-mini {
+    height: 2.875rem;
+  }
+
+  .pn-bloco {
+    padding-inline: 0.5rem;
+  }
+
+  .pn-bloco b {
+    font-size: 0.875rem;
+  }
+
+  .pn-dias span {
+    font-size: 0.75rem;
+  }
+
+  .pn-chips .pn-mini {
+    display: none;
+  }
+
+  .pn-chips .pn-chip-quadra {
+    padding-left: 0.875rem;
+  }
+}
+
+/* Celular e tablet em pé: uma coluna por quadra, com as horas descendo. */
+@media (max-width: 55.99rem) {
+  .pn-casca .pn-so-largo {
+    display: none;
+  }
+
+  /* Some da vista, mas o leitor de tela continua lendo. */
+  .pn-casca .pn-so-lido-no-celular {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pn-painel {
+    margin: -1rem calc(-1 * var(--gutter)) 0;
+    padding: 0.875rem var(--gutter);
+    border-width: 1px 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  /* Dias e quadras rolam de lado, até a borda da tela. */
+  .pn-dias,
+  .pn-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    /* À direita, o espaço de "Mês" e da lupa. */
+    scroll-padding-inline: var(--gutter) calc(4.25rem + var(--gutter));
+    scrollbar-width: none;
+  }
+
+  .pn-dias li {
+    flex: 0 0 4.625rem;
+  }
+
+  .pn-dias a {
+    padding: 0.4375rem 0.25rem 0.3125rem;
+  }
+
+  .pn-dias b {
+    font-size: 1.5rem;
+  }
+
+  .pn-chips li {
+    flex: none;
+    max-width: none;
+  }
+
+  .pn-chips a {
+    min-height: 2.875rem;
+  }
+
+  /* Ao abrir a tela, a faixa já começa no dia ou na quadra que está valendo. */
+  .pn-dias [aria-current],
+  .pn-chips [aria-current] {
+    scroll-initial-target: nearest;
+  }
+
+  /* "Mês" e a lupa ficam presos no fim da faixa, sempre à vista. */
+  .pn-dias .pn-dias-mes,
+  .pn-chips .pn-chips-lupa {
+    position: sticky;
+    right: calc(-1 * var(--gutter));
+    z-index: 1;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    background: var(--superficie);
+  }
+
+  .pn-dias .pn-dias-mes {
+    flex: 0 0 calc(3.875rem + var(--gutter));
+    padding-left: 0.375rem;
+  }
+
+  .pn-dias-mes a {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0;
+    border-color: var(--borda-campo);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .pn-chips .pn-chips-lupa {
+    margin-left: auto;
+  }
+
+  .pn-chips-lupa a {
+    display: grid;
+    place-items: center;
+    width: 2.875rem;
+    padding: 0;
+    border-color: transparent;
+    color: var(--link);
+  }
+
+  .pn-filtros {
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .pn-filtros > nav {
+    flex: 1 1 100%;
+  }
+
+  /* A lupa abre o campo; quem está escrevendo ou já buscou continua com ele à vista. */
+  .pn-busca {
+    display: none;
+    flex: 1 1 100%;
+  }
+
+  .pn-busca-aberta,
+  .pn-busca:has(:target),
+  .pn-busca:focus-within {
+    display: block;
+  }
+
+  .pn-filtros .pn-ver-mes {
+    display: none;
+  }
+
+  .pn-filtros .pn-ver-dias {
+    flex: 1 1 100%;
+  }
+
+  .pn-mes,
+  .pn-mes-nomes {
+    gap: 0.25rem;
+  }
+
+  .pn-mes a,
+  .pn-mes-fora {
+    display: grid;
+    align-content: center;
+    justify-content: stretch;
+    justify-items: center;
+    gap: 0;
+    min-height: 3rem;
+    padding: 0.125rem;
+  }
+
+  .pn-mes b {
+    font-size: 1.0625rem;
+  }
+
+  .pn-mes a > span {
+    font-size: 0.75rem;
+  }
+
+  .pn-quadro-area {
+    margin-top: 1rem;
+  }
+
+  .pn-cabeca {
+    position: relative;
+    gap: 0.625rem;
+  }
+
+  .pn-cabeca nav {
+    width: 100%;
+  }
+
+  .pn-periodos li {
+    flex: 1 1 auto;
+  }
+
+  .pn-periodos a {
+    min-height: 2.875rem;
+    padding-inline: 0.25rem;
+  }
+
+  .pn-quadro {
+    --correr: 180deg;
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: calc(2.5rem + var(--gutter)) repeat(var(--n), minmax(7rem, 1fr));
+    column-gap: 0.375rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.75rem var(--gutter) 0.25rem 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-left: calc(2.75rem + var(--gutter));
+    scrollbar-width: none;
+  }
+
+  /* As duas partes de cada coluna (nome e horas) dividem as mesmas linhas da grade. */
+  .pn-regua,
+  .pn-linha {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pn-regua {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    padding-left: var(--gutter);
+    background: var(--fundo);
+    font-size: 0.8125rem;
+  }
+
+  .pn-regua ol,
+  .pn-faixa {
+    grid-row: 2;
+    height: calc(var(--horas) * var(--hora-alta));
+  }
+
+  .pn-regua li {
+    top: var(--de);
+    line-height: 1.2;
+  }
+
+  .pn-regua .pn-regua-agora {
+    top: var(--agora);
+    padding: 0 0.2rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    translate: 0 -50%;
+  }
+
+  .pn-quem {
+    align-content: start;
+    padding-block: 0.375rem 0.5rem;
+    border-top: 4px solid var(--piso);
+    line-height: 1.25;
+  }
+
+  .pn-quem > div {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  /* 44 px de toque: sobe para o respiro de cima do quadro. */
+  .pn-nome::after {
+    top: -0.5rem;
+  }
+
+  .pn-quem .pn-mini,
+  .pn-esporte {
+    display: none;
+  }
+
+  .pn-quem h3 {
+    font-size: 0.9375rem;
+  }
+
+  .pn-faixa > li {
+    inset-inline: 0;
+    top: var(--de);
+    height: calc(var(--tam) - 5px);
+  }
+
+  .pn-quadro-hoje .pn-faixa::before {
+    inset-inline: -0.1875rem;
+    top: var(--agora);
+    height: 2px;
+    margin-top: -1px;
+  }
+
+  /* O nome fica no começo do bloco: num jogo comprido, no meio ele cairia fora da primeira tela. */
+  .pn-bloco {
+    justify-content: flex-start;
+    padding: 0.3125rem 0.4375rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .pn-bloco b {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .pn-cortado .pn-bloco {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .pn-sem-horario {
+    grid-row: 2;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.5rem;
+    border: 1px dashed var(--borda);
+    border-radius: var(--raio-botao);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .pn-legenda {
+    font-size: 0.8125rem;
   }
 }
 

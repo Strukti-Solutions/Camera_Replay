@@ -9,7 +9,7 @@ export type Valor = string | string[] | undefined;
 const MESES_PARA_TRAS = 3;
 const DIAS_A_VISTA = 10;
 const DIA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-const NOME_CURTO = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+export const NOME_CURTO = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export const primeiroDe = (v: Valor) => (Array.isArray(v) ? v[0] : v);
 

@@ -4163,19 +4163,23 @@ html:has(.topo-fixo) {
   background: rgb(8 18 29 / 0.94);
 }
 
-/* Transparente no alto da página, escura depois de rolar. Navegador sem
-   animação por rolagem fica com a barra escura, que é a cor da abertura. */
+/* Transparente no alto da página, escura depois de rolar. O fundo de base é o
+   transparente: numa tela que cabe inteira não há rolagem para animar. Sem
+   animação por rolagem, ou com movimento reduzido, a barra fica sempre escura. */
 @supports (animation-timeline: scroll()) {
-  .topo-sobre {
-    animation: topo-escurece linear both;
-    animation-timeline: scroll();
-    animation-range: 0 5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    .topo-sobre {
+      background: transparent;
+      animation: topo-escurece linear both;
+      animation-timeline: scroll();
+      animation-range: 0 5rem;
+    }
   }
 }
 
 @keyframes topo-escurece {
-  from {
-    background: transparent;
+  to {
+    background: rgb(8 18 29 / 0.94);
   }
 }
 

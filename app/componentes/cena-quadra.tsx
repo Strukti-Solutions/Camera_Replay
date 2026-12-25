@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ALTURA_CAMERA, equipamento, lente, PROPORCAO, QUADRAS, suave, trajeto,
-  type FormatoDaCena, type Ponto, type TipoDeQuadra,
+  equipamento, lente, PROPORCAO, QUADRAS, suave, trajeto,
+  type FormatoDaCena, type TipoDeQuadra,
 } from "./cena/geometria";
+import { posicoesDaCena } from "./cena/posicoes";
 
 // Largura do desenho da bola e das luzes; o CSS estica junto com a imagem.
 const LARGURA: Record<FormatoDaCena, number> = { larga: 1320, alta: 780 };
@@ -150,20 +151,8 @@ function useMidia(consulta: string): boolean | null {
   return bate;
 }
 
-// Posição (em % da imagem) das etiquetas da câmera e do botão, sem JavaScript.
-function posicoes(tipo: TipoDeQuadra, formato: FormatoDaCena) {
-  const q = QUADRAS[tipo];
-  const { projeta } = lente(q, PROPORCAO[formato] * 1000, 1000, formato);
-  const eq = equipamento(q);
-  const em = (p: Ponto) => {
-    const [x, y] = projeta(p);
-    return { left: `${((x / (PROPORCAO[formato] * 1000)) * 100).toFixed(2)}%`, top: `${(y / 10).toFixed(2)}%` };
-  };
-  return { cameras: em([eq.px, ALTURA_CAMERA + 0.34, eq.pz]), botao: em(eq.botao), dupla: eq.cameras.length > 1 };
-}
-
 function Etiquetas({ tipo, formato }: { tipo: TipoDeQuadra; formato: FormatoDaCena }) {
-  const { cameras, botao, dupla } = posicoes(tipo, formato);
+  const { cameras, botao, dupla } = posicoesDaCena(tipo, formato);
   return (
     <div className={`cena-etiquetas cena-so-${formato}`} aria-hidden="true">
       <span className="cena-etiqueta cena-etiqueta-esquerda" style={cameras}>
