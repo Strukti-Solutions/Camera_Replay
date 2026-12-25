@@ -865,6 +865,7 @@ html:has(.pn-casca) {
 .pn-esporte {
   color: var(--tinta-suave);
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .pn-selo {
@@ -1511,7 +1512,7 @@ a.pn-reserva:hover {
 
   /* 44 px de toque: sobe para o respiro de cima do quadro. */
   .pn-quem .pn-nome::after {
-    top: -0.5rem;
+    top: -0.8125rem;
   }
 
   .pn-quem .pn-mini,
@@ -2014,6 +2015,7 @@ a.pn-reserva:hover {
   font-size: 0.9375rem;
   line-height: 1.45;
   list-style: none;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
@@ -2115,5 +2117,10 @@ a.pn-reserva:hover {
     display: block;
     min-height: 0;
     padding: 0;
+  }
+
+  /* A faixa fica fora do papel: não há por onde subir. */
+  .pn-painel {
+    margin-top: 0;
   }
 }

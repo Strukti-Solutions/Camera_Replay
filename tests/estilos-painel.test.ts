@@ -32,10 +32,16 @@ test("na página larga, cartões e lances ficam lado a lado", () => {
   for (const lista of [".cartoes", ".lances"]) expect(regra(`.pn-corpo ${lista}`)).toContain("grid-template-columns: repeat(auto-fill");
 });
 
-test("nome de quadra comprido e sem espaço quebra em vez de alargar a página", () => {
-  for (const s of [".pn-corpo h3", ".pn-corpo .confirmar-caixa > p", ".pn-abertura-linha", ".pn-planta h2"]) expect(regra(s)).toContain("overflow-wrap: anywhere");
+test("nome de quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
+  for (const s of [".pn-corpo h3", ".pn-corpo .confirmar-caixa > p", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte"])
+    expect(regra(s), s).toContain("overflow-wrap: anywhere");
   // Só a pergunta: na caixa inteira, o texto dos botões sai partido ("Bloque / ar").
   expect(regra(".pn-corpo .confirmar-caixa")).not.toContain("overflow-wrap");
+});
+
+// A faixa de cima não vai para o papel; subindo como na tela, o painel começaria fora da folha.
+test("no papel, o painel começa no alto da folha", () => {
+  expect(CSS).toMatch(/@media print \{(?:[^{}]*\{[^{}]*\})*\s*\.pn-painel \{\s*margin-top: 0;/);
 });
 
 test("tema escuro automático e escolhido têm as mesmas variáveis", () => {

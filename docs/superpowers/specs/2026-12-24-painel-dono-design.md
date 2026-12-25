@@ -282,6 +282,7 @@ Aparece embaixo quando algo está escolhido; no celular, logo acima do menu. Sem
 | Situação | Título | Linha |
 |---|---|---|
 | Todas no ar | "3 câmeras no ar" | "Todas as câmeras instaladas estão gravando." |
+| Uma só, no ar | "1 câmera no ar" | "A câmera instalada está gravando." |
 | Uma sem sinal | "2 câmeras no ar, 1 sem sinal" | "Campo 2 sem sinal desde 16h12. Confira a tomada e a internet da câmera." |
 | Várias sem sinal | "1 câmera no ar, 2 sem sinal" | "Confira a tomada e a internet das câmeras sem sinal." |
 | Nenhuma no ar, alguma sem sinal | "Nenhuma câmera no ar" | A mesma de uma ou de várias |

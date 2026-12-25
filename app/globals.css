@@ -754,8 +754,7 @@ video {
 }
 
 /* Links de texto do painel com alvo de toque confortável. */
-.painel p > a:not(.botao),
-.cartao h2 a {
+.painel p > a:not(.botao) {
   display: inline-flex;
   align-items: center;
   min-height: var(--alvo);
