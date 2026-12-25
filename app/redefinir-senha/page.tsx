@@ -7,11 +7,10 @@ import { FormularioRedefinir } from "./formulario";
 
 export const dynamic = "force-dynamic";
 
-// no-referrer: o token do link nunca sai desta página no cabeçalho Referer.
+// O token do link nunca sai desta página no cabeçalho Referer: regra no next.config.ts.
 export const metadata: Metadata = {
   title: "Redefinir senha",
   robots: { index: false, follow: false },
-  referrer: "no-referrer",
 };
 
 const FORMATO_TOKEN = /^[A-Za-z0-9_-]{43}$/;
