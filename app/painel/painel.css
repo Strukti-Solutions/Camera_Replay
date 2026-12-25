@@ -1,0 +1,243 @@
+/*
+  Painel do dono (/painel). Os tokens e as peças comuns (.botao, .campo,
+  .miolo-largo, .ok-form...) vêm do globals.css. Todo seletor daqui passa por
+  uma classe pn-*: numa troca de tela sem recarregar, este arquivo continua
+  valendo nas outras páginas.
+*/
+
+/* ---------- Casca ---------- */
+
+.pn-casca {
+  --largura-larga: 74.5rem;
+  /* Celular deitado: a tela vai até a borda, o texto não entra no recorte. */
+  --gutter: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --livre-borda: #6f9fd6;
+  --passou: 26%;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: var(--abas-altura);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .pn-casca {
+    --livre-borda: #4a759f;
+    --passou: 30%;
+  }
+}
+
+:root[data-tema="escuro"] .pn-casca {
+  --livre-borda: #4a759f;
+  --passou: 30%;
+}
+
+/* Altura do menu de baixo, na raiz: a âncora e o foco do teclado param acima dele. */
+html:has(.pn-casca) {
+  --abas-altura: 0px;
+}
+
+@media (max-width: 55.99rem) {
+  html:has(.pn-casca) {
+    --abas-altura: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--abas-altura) + 0.5rem);
+  }
+}
+
+.pn-tela,
+.pn-corpo {
+  flex: 1;
+}
+
+.pn-tela {
+  display: flex;
+  flex-direction: column;
+}
+
+/* O título saiu do conteúdo para a faixa: a primeira seção começa sem o fio. */
+.pn-corpo > .secao:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Cartões lado a lado quando cabem, em vez de um por linha de ponta a ponta. */
+.pn-corpo .cartoes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+}
+
+/* Nome de quadra comprido e sem espaço não alarga a página. */
+.pn-corpo h3,
+.pn-corpo .confirmar-caixa {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Topo e menu ---------- */
+
+.pn-casca .topo-rotulo {
+  min-width: 0;
+  padding-left: 1rem;
+  border-left: 1px solid rgb(255 255 255 / 0.22);
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-nav ul,
+.pn-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn-nav ul {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.pn-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--tinta-suave);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pn-nav a:hover {
+  background: var(--realce);
+  color: var(--tinta);
+}
+
+.pn-nav a[aria-current="page"] {
+  border-color: var(--borda-campo);
+  color: var(--tinta);
+}
+
+.pn-menu {
+  display: none;
+}
+
+@media (max-width: 55.99rem) {
+  /* Em cima ficam só o Replay e o botão de tema. */
+  .pn-casca .topo-rotulo,
+  .pn-casca .topo-acoes {
+    display: none;
+  }
+
+  .pn-casca .botao-tema {
+    margin-left: auto;
+  }
+
+  .pn-menu {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 300;
+    display: block;
+    height: var(--abas-altura);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    border-top: 1px solid var(--borda);
+    background: var(--superficie);
+  }
+
+  .pn-menu ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 100%;
+  }
+
+  .pn-menu a {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.125rem;
+    height: 100%;
+    color: var(--tinta-suave);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .pn-menu a[aria-current="page"] {
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  .pn-menu a:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+/* ---------- Abertura ---------- */
+
+.pn-abertura {
+  --link: var(--navy-200);
+  --foco: var(--cyan-400);
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--topo-altura) + 1.375rem) 0 1.875rem;
+  background: var(--navy-950);
+  color: #ffffff;
+}
+
+.pn-abertura-texto {
+  position: relative;
+}
+
+.pn-abertura h1 {
+  font-size: clamp(2rem, 1.6rem + 1.9vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  overflow-wrap: anywhere;
+}
+
+.pn-abertura .voltar {
+  margin: -0.25rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.pn-abertura .voltar a {
+  text-decoration: none;
+}
+
+.pn-abertura .voltar a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-abertura {
+    padding: calc(var(--topo-altura) + 0.5rem) 0 1.25rem;
+  }
+}
+
+/* ---------- Arena ---------- */
+
+/* No computador o "Sair" fica no topo. */
+.pn-sair {
+  display: none;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-sair {
+    display: block;
+    margin-top: 2.5rem;
+  }
+}
+
+/* ---------- Impressão ---------- */
+
+/* A folha do QR sai sozinha: sem altura mínima nem espaço do menu, que dariam uma página em branco. */
+@media print {
+  .pn-casca,
+  .pn-tela {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+}

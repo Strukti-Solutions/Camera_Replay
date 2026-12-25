@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { diaPorExtenso, nomeDoMes } from "@/app/a/[slug]/apresentacao";
 import { hojeLocal, minutoDoFim, partesDoInstante } from "@/app/lib/disponibilidade";
@@ -7,6 +8,7 @@ import { listarQuadras } from "@/app/lib/painel";
 import { poolCompartilhado } from "@/app/lib/pool";
 import { textoDeCentavos } from "@/app/lib/precos";
 import { BUSCA_POR_PAGINA, agendaDaArena, buscarNaAgenda, resumoDoMes, type ItemAgenda } from "@/app/lib/reservas";
+import { Abertura } from "./abertura";
 import { exigirSessao } from "./sessao-atual";
 import { Confirmar } from "@/app/painel/quadras/[id]/formularios";
 import { removerBloqueioAction } from "./agenda/actions";
@@ -134,7 +136,6 @@ export default async function PaginaAgenda({ searchParams }: Props) {
 
   const cabeca = (
     <>
-      <h1>Agenda</h1>
       {aviso && (
         <p className="ok-form" role="status">
           {aviso}
@@ -169,55 +170,54 @@ export default async function PaginaAgenda({ searchParams }: Props) {
       )}
     </>
   );
-
-  if (quadras.length === 0) {
-    return (
-      <main className="miolo-largo painel">
+  const tela = (conteudo: ReactNode) => (
+    <main className="pn-tela">
+      <Abertura titulo="Agenda" />
+      <div className="miolo-largo painel pn-corpo">
         {cabeca}
-        <p className="suave">Cadastre uma quadra para ver a agenda.</p>
-      </main>
-    );
-  }
+        {conteudo}
+      </div>
+    </main>
+  );
+
+  if (quadras.length === 0) return tela(<p className="suave">Cadastre uma quadra para ver a agenda.</p>);
 
   // Busca pelo jogador: só os resultados, em páginas.
   if (busca) {
     const curta = busca.length < 2;
     const r = await buscarNaAgenda(db, sessao.arenaId, busca, pagina, agora, quadra);
     const paginas = Math.max(1, Math.ceil(r.total / BUSCA_POR_PAGINA));
-    return (
-      <main className="miolo-largo painel">
-        {cabeca}
-        <section aria-labelledby="ag-resultado">
-          <h2 id="ag-resultado" className="hm-titulo">
-            {curta ? "Digite pelo menos 2 letras do nome." : r.total === 0 ? "Nenhuma reserva encontrada." : r.total === 1 ? "1 reserva encontrada" : `${r.total} reservas encontradas`}
-          </h2>
-          <ul className="ag-caixinhas">
-            {r.itens.map((i) => (
-              <li key={i.id} className={`ag-cx ag-cx-reserva${i.situacao === "cancelada" ? " ag-cx-cancelada" : ""}`}>
-                {lerDiaDono(hojeLocal(i.inicio), agora) === hojeLocal(i.inicio) ? (
-                  <a className="ag-cx-dia" href={hrefAgenda({ quadra, dia: hojeLocal(i.inicio) })}>
-                    {diaPorExtenso(hojeLocal(i.inicio))}
-                  </a>
-                ) : (
-                  <span className="ag-cx-dia">{diaPorExtenso(hojeLocal(i.inicio))}</span>
-                )}
-                <strong>
-                  {intervaloDoItem(i)} · {rotuloQuadra(i.quadra, i.esporte)}
-                </strong>
-                <span className="ag-cx-nome">{i.jogador ?? "Conta apagada"}</span>
-                <span className="suave">{textoDeCentavos(i.totalCentavos ?? 0)}</span>
-                <span className={i.situacao === "cancelada" ? "ag-selo ag-selo-off" : "ag-selo"}>{situacao(i)}</span>
-                {podeAgir(i) && (
-                  <CancelarReservaDono
-                    reservaId={i.id} descricao={linhaItem(i)} pergunta={perguntaCancelarDono(linhaItem(i), i.pagamento)} volta={volta}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-          <Paginas pagina={pagina} paginas={paginas} href={(p) => hrefAgenda({ quadra, busca, pagina: p })} />
-        </section>
-      </main>
+    return tela(
+      <section aria-labelledby="ag-resultado">
+        <h2 id="ag-resultado" className="hm-titulo">
+          {curta ? "Digite pelo menos 2 letras do nome." : r.total === 0 ? "Nenhuma reserva encontrada." : r.total === 1 ? "1 reserva encontrada" : `${r.total} reservas encontradas`}
+        </h2>
+        <ul className="ag-caixinhas">
+          {r.itens.map((i) => (
+            <li key={i.id} className={`ag-cx ag-cx-reserva${i.situacao === "cancelada" ? " ag-cx-cancelada" : ""}`}>
+              {lerDiaDono(hojeLocal(i.inicio), agora) === hojeLocal(i.inicio) ? (
+                <a className="ag-cx-dia" href={hrefAgenda({ quadra, dia: hojeLocal(i.inicio) })}>
+                  {diaPorExtenso(hojeLocal(i.inicio))}
+                </a>
+              ) : (
+                <span className="ag-cx-dia">{diaPorExtenso(hojeLocal(i.inicio))}</span>
+              )}
+              <strong>
+                {intervaloDoItem(i)} · {rotuloQuadra(i.quadra, i.esporte)}
+              </strong>
+              <span className="ag-cx-nome">{i.jogador ?? "Conta apagada"}</span>
+              <span className="suave">{textoDeCentavos(i.totalCentavos ?? 0)}</span>
+              <span className={i.situacao === "cancelada" ? "ag-selo ag-selo-off" : "ag-selo"}>{situacao(i)}</span>
+              {podeAgir(i) && (
+                <CancelarReservaDono
+                  reservaId={i.id} descricao={linhaItem(i)} pergunta={perguntaCancelarDono(linhaItem(i), i.pagamento)} volta={volta}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+        <Paginas pagina={pagina} paginas={paginas} href={(p) => hrefAgenda({ quadra, busca, pagina: p })} />
+      </section>,
     );
   }
 
@@ -244,164 +244,161 @@ export default async function PaginaAgenda({ searchParams }: Props) {
   const temAntes = lerDiaDono(antes, agora) === antes;
   const temDepois = lerDiaDono(depois, agora) === depois;
 
-  return (
-    <main className="miolo-largo painel">
-      {cabeca}
-      <div className="ag-metades">
-        <aside className="ag-lado" aria-label="Calendário">
-          <nav className={verMes ? "ag-semana ag-escondida-celular" : "ag-semana"} aria-label="Dias da semana">
-            {temAntes ? (
-              <a href={hrefAgenda({ quadra, dia: antes })} aria-label="Semana anterior" className="ag-seta">
-                ‹
-              </a>
-            ) : (
-              <span />
-            )}
-            {semana.map((d) => {
-              const n = porDia.get(d) ?? 0;
-              return (
-                <a
-                  key={d}
-                  href={hrefAgenda({ quadra, dia: d })}
-                  className={d === dia ? "ag-semana-dia ag-escolhido" : "ag-semana-dia"}
-                  aria-current={d === dia ? "date" : undefined}
-                  aria-label={`${diaPorExtenso(d)}${n > 0 ? `, ${n} ${n === 1 ? "reserva" : "reservas"}` : ""}`}
-                >
-                  <span>{DIA_CURTO.format(new Date(`${d}T12:00:00Z`)).replace(".", "")}</span>
-                  <strong>{Number(d.slice(8))}</strong>
-                  <em aria-hidden="true">{n > 0 ? n : "·"}</em>
-                </a>
-              );
-            })}
-            {temDepois ? (
-              <a href={hrefAgenda({ quadra, dia: depois })} aria-label="Próxima semana" className="ag-seta">
-                ›
-              </a>
-            ) : (
-              <span />
-            )}
-          </nav>
-          <a className="ag-ver-mes" href={hrefAgenda({ quadra, dia, mes, ver: verMes ? null : "mes" })}>
-            {verMes ? "Ver só a semana" : "Ver mês inteiro"}
-          </a>
-
-          <div className={verMes ? "ag-mes" : "ag-mes ag-escondida-celular"}>
-            <div className="ar-mes">
-              <strong>{nomeDoMes(mes)}</strong>
-              <span className="ar-mes-nav">
-                {iMes > 0 ? (
-                  <a href={hrefAgenda({ quadra, dia, mes: meses[iMes - 1], ver: verMes ? "mes" : null })} aria-label="Mês anterior">
-                    ‹
-                  </a>
-                ) : (
-                  <span aria-hidden="true" />
-                )}
-                <span />
-                {iMes < meses.length - 1 ? (
-                  <a href={hrefAgenda({ quadra, dia, mes: meses[iMes + 1], ver: verMes ? "mes" : null })} aria-label="Próximo mês">
-                    ›
-                  </a>
-                ) : (
-                  <span aria-hidden="true" />
-                )}
-              </span>
-            </div>
-            <table className="ar-calendario ag-calendario" aria-label={nomeDoMes(mes)}>
-              <thead>
-                <tr>
-                  {SEMANA.map((s) => (
-                    <th key={s} scope="col">
-                      {s}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {calendarioDoDono(mes, porDia, dia, agora).map((sem) => (
-                  <tr key={sem[0].dia}>
-                    {sem.map((d) => (
-                      <td key={d.dia} className={d.doMes ? (d.escolhido ? "ag-dia ag-escolhido" : "ag-dia") : "ag-dia ag-dia-fora"}>
-                        {d.doMes && d.naFaixa ? (
-                          <a
-                            href={hrefAgenda({ quadra, dia: d.dia, mes, ver: verMes ? "mes" : null })}
-                            aria-current={d.escolhido ? "date" : undefined}
-                            aria-label={`${diaPorExtenso(d.dia)}${d.n > 0 ? `, ${d.n} ${d.n === 1 ? "reserva" : "reservas"}` : ""}`}
-                            className={d.hoje ? "ag-hoje" : undefined}
-                          >
-                            {d.numero}
-                            {d.n > 0 && <em aria-hidden="true">{d.n}</em>}
-                          </a>
-                        ) : (
-                          <span aria-hidden={d.doMes ? undefined : true}>{d.numero}</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <dl className="ag-numeros">
-            <div>
-              <dt>reservas hoje</dt>
-              <dd>{resumo.hoje}</dd>
-            </div>
-            <div>
-              <dt>esta semana</dt>
-              <dd>{resumo.semana}</dd>
-            </div>
-            <div>
-              <dt>a receber em {nomeDoMes(mes).split(" ")[0].toLowerCase()}</dt>
-              <dd>{reais(resumo.aReceberCentavos)}</dd>
-            </div>
-          </dl>
-        </aside>
-
-        <section className="cartao ar-cartao ag-dia-lado" aria-labelledby="ag-titulo-dia">
-          <h2 id="ag-titulo-dia" className="ar-titulo">
-            {diaPorExtenso(dia)}
-          </h2>
-          {pag.grupos.map((g) => {
-            const todos = grupos.find((x) => x.quadraId === g.quadraId)?.livres ?? [];
+  return tela(
+    <div className="ag-metades">
+      <aside className="ag-lado" aria-label="Calendário">
+        <nav className={verMes ? "ag-semana ag-escondida-celular" : "ag-semana"} aria-label="Dias da semana">
+          {temAntes ? (
+            <a href={hrefAgenda({ quadra, dia: antes })} aria-label="Semana anterior" className="ag-seta">
+              ‹
+            </a>
+          ) : (
+            <span />
+          )}
+          {semana.map((d) => {
+            const n = porDia.get(d) ?? 0;
             return (
-              <div key={g.quadraId} className="ag-grupo">
-                <div className="ag-grupo-topo">
-                  <h3>{[g.quadra, g.esporte].filter(Boolean).join(" · ")}</h3>
-                  {todos.length > 1 && (
-                    <Bloquear
-                      quadraId={g.quadraId}
-                      dia={dia}
-                      horarios={todos}
-                      rotulo="Bloquear o dia todo"
-                      descricao={`os ${todos.length} horários livres de ${g.quadra} neste dia`}
-                      volta={volta}
-                    />
-                  )}
-                </div>
-                {g.caixinhas.length === 0 ? (
-                  <p className="suave">Nada neste dia.</p>
-                ) : (
-                  <ul className="ag-caixinhas">
-                    {g.caixinhas.map((c) => (
-                      <CaixinhaDoDia
-                        key={`${c.tipo}-${c.inicio}-${c.tipo === "livre" ? "" : c.item.id}`}
-                        c={c}
-                        quadraId={g.quadraId}
-                        quadra={g.quadra}
-                        dia={dia}
-                        volta={volta}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <a
+                key={d}
+                href={hrefAgenda({ quadra, dia: d })}
+                className={d === dia ? "ag-semana-dia ag-escolhido" : "ag-semana-dia"}
+                aria-current={d === dia ? "date" : undefined}
+                aria-label={`${diaPorExtenso(d)}${n > 0 ? `, ${n} ${n === 1 ? "reserva" : "reservas"}` : ""}`}
+              >
+                <span>{DIA_CURTO.format(new Date(`${d}T12:00:00Z`)).replace(".", "")}</span>
+                <strong>{Number(d.slice(8))}</strong>
+                <em aria-hidden="true">{n > 0 ? n : "·"}</em>
+              </a>
             );
           })}
-          <Paginas pagina={pag.pagina} paginas={pag.paginas} href={(p) => hrefAgenda({ quadra, dia, mes, pagina: p, ver: verMes ? "mes" : null })} />
-        </section>
-      </div>
-    </main>
+          {temDepois ? (
+            <a href={hrefAgenda({ quadra, dia: depois })} aria-label="Próxima semana" className="ag-seta">
+              ›
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+        <a className="ag-ver-mes" href={hrefAgenda({ quadra, dia, mes, ver: verMes ? null : "mes" })}>
+          {verMes ? "Ver só a semana" : "Ver mês inteiro"}
+        </a>
+
+        <div className={verMes ? "ag-mes" : "ag-mes ag-escondida-celular"}>
+          <div className="ar-mes">
+            <strong>{nomeDoMes(mes)}</strong>
+            <span className="ar-mes-nav">
+              {iMes > 0 ? (
+                <a href={hrefAgenda({ quadra, dia, mes: meses[iMes - 1], ver: verMes ? "mes" : null })} aria-label="Mês anterior">
+                  ‹
+                </a>
+              ) : (
+                <span aria-hidden="true" />
+              )}
+              <span />
+              {iMes < meses.length - 1 ? (
+                <a href={hrefAgenda({ quadra, dia, mes: meses[iMes + 1], ver: verMes ? "mes" : null })} aria-label="Próximo mês">
+                  ›
+                </a>
+              ) : (
+                <span aria-hidden="true" />
+              )}
+            </span>
+          </div>
+          <table className="ar-calendario ag-calendario" aria-label={nomeDoMes(mes)}>
+            <thead>
+              <tr>
+                {SEMANA.map((s) => (
+                  <th key={s} scope="col">
+                    {s}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {calendarioDoDono(mes, porDia, dia, agora).map((sem) => (
+                <tr key={sem[0].dia}>
+                  {sem.map((d) => (
+                    <td key={d.dia} className={d.doMes ? (d.escolhido ? "ag-dia ag-escolhido" : "ag-dia") : "ag-dia ag-dia-fora"}>
+                      {d.doMes && d.naFaixa ? (
+                        <a
+                          href={hrefAgenda({ quadra, dia: d.dia, mes, ver: verMes ? "mes" : null })}
+                          aria-current={d.escolhido ? "date" : undefined}
+                          aria-label={`${diaPorExtenso(d.dia)}${d.n > 0 ? `, ${d.n} ${d.n === 1 ? "reserva" : "reservas"}` : ""}`}
+                          className={d.hoje ? "ag-hoje" : undefined}
+                        >
+                          {d.numero}
+                          {d.n > 0 && <em aria-hidden="true">{d.n}</em>}
+                        </a>
+                      ) : (
+                        <span aria-hidden={d.doMes ? undefined : true}>{d.numero}</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <dl className="ag-numeros">
+          <div>
+            <dt>reservas hoje</dt>
+            <dd>{resumo.hoje}</dd>
+          </div>
+          <div>
+            <dt>esta semana</dt>
+            <dd>{resumo.semana}</dd>
+          </div>
+          <div>
+            <dt>a receber em {nomeDoMes(mes).split(" ")[0].toLowerCase()}</dt>
+            <dd>{reais(resumo.aReceberCentavos)}</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <section className="cartao ar-cartao ag-dia-lado" aria-labelledby="ag-titulo-dia">
+        <h2 id="ag-titulo-dia" className="ar-titulo">
+          {diaPorExtenso(dia)}
+        </h2>
+        {pag.grupos.map((g) => {
+          const todos = grupos.find((x) => x.quadraId === g.quadraId)?.livres ?? [];
+          return (
+            <div key={g.quadraId} className="ag-grupo">
+              <div className="ag-grupo-topo">
+                <h3>{[g.quadra, g.esporte].filter(Boolean).join(" · ")}</h3>
+                {todos.length > 1 && (
+                  <Bloquear
+                    quadraId={g.quadraId}
+                    dia={dia}
+                    horarios={todos}
+                    rotulo="Bloquear o dia todo"
+                    descricao={`os ${todos.length} horários livres de ${g.quadra} neste dia`}
+                    volta={volta}
+                  />
+                )}
+              </div>
+              {g.caixinhas.length === 0 ? (
+                <p className="suave">Nada neste dia.</p>
+              ) : (
+                <ul className="ag-caixinhas">
+                  {g.caixinhas.map((c) => (
+                    <CaixinhaDoDia
+                      key={`${c.tipo}-${c.inicio}-${c.tipo === "livre" ? "" : c.item.id}`}
+                      c={c}
+                      quadraId={g.quadraId}
+                      quadra={g.quadra}
+                      dia={dia}
+                      volta={volta}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+        <Paginas pagina={pag.pagina} paginas={pag.paginas} href={(p) => hrefAgenda({ quadra, dia, mes, pagina: p, ver: verMes ? "mes" : null })} />
+      </section>
+    </div>,
   );
 }
 

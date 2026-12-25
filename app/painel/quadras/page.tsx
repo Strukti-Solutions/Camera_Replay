@@ -6,6 +6,7 @@ import { textoAPartirDe } from "@/app/escolha-arena";
 import { slugDaArena } from "@/app/lib/arena-slug";
 import { listarQuadras } from "@/app/lib/painel";
 import { poolCompartilhado } from "@/app/lib/pool";
+import { Abertura } from "../abertura";
 import { textoCamera, urlDaArena } from "../apresentacao";
 import { ImprimirQr } from "../imprimir-qr";
 import { exigirSessao } from "../sessao-atual";
@@ -28,57 +29,58 @@ export default async function PaginaQuadras() {
   ]);
 
   return (
-    <main className="miolo painel">
-      <h1 className="nao-imprimir">Quadras</h1>
-
-      {quadras.length === 0 ? (
-        <p className="painel-vazio nao-imprimir">Nenhuma quadra cadastrada. A Strukti cadastra as quadras da sua arena.</p>
-      ) : (
-        <ul className="cartoes nao-imprimir">
-          {quadras.map((q) => (
-            <li key={q.id} className="cartao cartao-com-capa">
-              <div className="capa-quadra" aria-hidden="true">
-                {q.capaId ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- rota própria, já com cache
-                  <img src={`/fotos/${q.capaId}`} alt="" loading="lazy" />
-                ) : (
-                  <span>{q.esporte || "Sem foto"}</span>
-                )}
-              </div>
-              <h2>
-                <Link href={`/painel/quadras/${q.id}`}>{q.nome}</Link>
-                {q.esporte && <span className="qd-esporte"> · {q.esporte}</span>}
-              </h2>
-              <p className="qd-resumo">
-                {q.aPartirDe !== null ? (
-                  <span className="qd-selo qd-selo-ok">Recebendo reservas</span>
-                ) : (
-                  <span className="qd-selo qd-selo-falta">Falta preço</span>
-                )}
-                {q.aPartirDe !== null && <span>{textoAPartirDe(q)}</span>}
-                <span>{q.fotos === 0 ? "Sem fotos" : q.fotos === 1 ? "1 foto" : `${q.fotos} fotos`}</span>
-              </p>
-              <dl className="dados">
-                <div>
-                  <dt>Câmera</dt>
-                  <dd>
-                    <span className={`estado estado-${q.camera ? (q.camera.online ? "on" : "off") : "nenhum"}`}>
-                      {textoCamera(q.camera)}
-                    </span>
-                  </dd>
+    <main className="pn-tela">
+      <Abertura titulo="Quadras" />
+      <div className="miolo-largo painel pn-corpo">
+        {quadras.length === 0 ? (
+          <p className="painel-vazio nao-imprimir">Nenhuma quadra cadastrada. A Strukti cadastra as quadras da sua arena.</p>
+        ) : (
+          <ul className="cartoes nao-imprimir">
+            {quadras.map((q) => (
+              <li key={q.id} className="cartao cartao-com-capa">
+                <div className="capa-quadra" aria-hidden="true">
+                  {q.capaId ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- rota própria, já com cache
+                    <img src={`/fotos/${q.capaId}`} alt="" loading="lazy" />
+                  ) : (
+                    <span>{q.esporte || "Sem foto"}</span>
+                  )}
                 </div>
-                <div>
-                  <dt>Botões ativos</dt>
-                  <dd>{q.botoesAtivos}</dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ul>
-      )}
+                <h2>
+                  <Link href={`/painel/quadras/${q.id}`}>{q.nome}</Link>
+                  {q.esporte && <span className="qd-esporte"> · {q.esporte}</span>}
+                </h2>
+                <p className="qd-resumo">
+                  {q.aPartirDe !== null ? (
+                    <span className="qd-selo qd-selo-ok">Recebendo reservas</span>
+                  ) : (
+                    <span className="qd-selo qd-selo-falta">Falta preço</span>
+                  )}
+                  {q.aPartirDe !== null && <span>{textoAPartirDe(q)}</span>}
+                  <span>{q.fotos === 0 ? "Sem fotos" : q.fotos === 1 ? "1 foto" : `${q.fotos} fotos`}</span>
+                </p>
+                <dl className="dados">
+                  <div>
+                    <dt>Câmera</dt>
+                    <dd>
+                      <span className={`estado estado-${q.camera ? (q.camera.online ? "on" : "off") : "nenhum"}`}>
+                        {textoCamera(q.camera)}
+                      </span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Botões ativos</dt>
+                    <dd>{q.botoesAtivos}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {/* O QR da arena fica no fim da tela, depois da lista. */}
-      <QrDaArena arena={sessao.arenaNome} slug={slug} />
+        {/* O QR da arena fica no fim da tela, depois da lista. */}
+        <QrDaArena arena={sessao.arenaNome} slug={slug} />
+      </div>
     </main>
   );
 }

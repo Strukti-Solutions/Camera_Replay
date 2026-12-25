@@ -1116,7 +1116,7 @@ video {
   }
 }
 
-/* ---------- Painel: navegação e tabelas ---------- */
+/* ---------- Painel: tabelas ---------- */
 
 :root {
   /* Fundo sob o ponteiro (tabelas, botões de contorno).
@@ -1132,39 +1132,6 @@ video {
 
 :root[data-tema="escuro"] {
   --realce: var(--navy-700);
-}
-
-.painel-nav ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.painel-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--alvo);
-  padding: 0.5rem 1rem;
-  border: 1.5px solid transparent;
-  border-radius: var(--raio-botao);
-  color: var(--tinta-suave);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.painel-nav a:hover {
-  color: var(--tinta);
-  border-color: var(--borda-campo);
-}
-
-/* Seção atual: cores invertidas do tema (tinta sobre fundo). */
-.painel-nav a[aria-current="page"] {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--fundo);
 }
 
 /* Tabela: a rolagem é do invólucro, que também leva a borda arredondada. */
@@ -2610,7 +2577,7 @@ a.ar-quadra:focus-visible {
 }
 
 /* Celular estreito: linha 1 = marca, rótulo e tema; linha 2 = links rolando de lado. */
-/* (No fim do arquivo para vencer as regras-base de .cabecalho-links e .painel-nav.) */
+/* (No fim do arquivo para vencer as regras-base de .cabecalho-links.) */
 @media (max-width: 40rem) {
   .topo-miolo {
     display: grid;
@@ -2642,14 +2609,9 @@ a.ar-quadra:focus-visible {
     padding: 4px 2px;
   }
 
-  .cabecalho-links,
-  .painel-nav ul {
+  .cabecalho-links {
     flex-wrap: nowrap;
     white-space: nowrap;
-    gap: 0 1rem;
-  }
-
-  .cabecalho-links {
     gap: 0 0.5rem;
   }
 
@@ -2826,7 +2788,7 @@ a.ar-quadra:focus-visible {
 .hr-sombra {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 400; /* acima do topo fixo e do menu de baixo (300) */
   display: flex;
   justify-content: flex-end;
   background: rgb(8 18 29 / 0.6);
@@ -4181,4 +4143,44 @@ html:has(.topo-fixo) {
 
 .conta-sair {
   margin-bottom: 2rem;
+}
+
+/* ---------- Home e painel do dono ---------- */
+
+/* Topo por cima da cena: as cores do tema escuro, sempre. */
+.topo-sobre {
+  --superficie: transparent;
+  --tinta: #ffffff;
+  --tinta-suave: var(--navy-200);
+  --borda-campo: var(--navy-300);
+  --realce: rgb(255 255 255 / 0.12);
+  --foco: var(--cyan-400);
+  --exibe-simbolo-claro: none;
+  --exibe-simbolo-escuro: block;
+  border-bottom: 0;
+  /* A abertura sobe para trás da barra. */
+  margin-bottom: calc(-1 * var(--topo-altura));
+  background: rgb(8 18 29 / 0.94);
+}
+
+/* Transparente no alto da página, escura depois de rolar. Navegador sem
+   animação por rolagem fica com a barra escura, que é a cor da abertura. */
+@supports (animation-timeline: scroll()) {
+  .topo-sobre {
+    animation: topo-escurece linear both;
+    animation-timeline: scroll();
+    animation-range: 0 5rem;
+  }
+}
+
+@keyframes topo-escurece {
+  from {
+    background: transparent;
+  }
+}
+
+.qh-miniatura {
+  display: block;
+  width: 100%;
+  height: 100%;
 }

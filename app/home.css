@@ -41,38 +41,6 @@
   padding-top: var(--topo-altura);
 }
 
-/* Topo por cima da cena: as cores do tema escuro, sempre. */
-.topo-sobre {
-  --superficie: transparent;
-  --tinta: #ffffff;
-  --tinta-suave: var(--navy-200);
-  --borda-campo: var(--navy-300);
-  --realce: rgb(255 255 255 / 0.12);
-  --foco: var(--cyan-400);
-  --exibe-simbolo-claro: none;
-  --exibe-simbolo-escuro: block;
-  border-bottom: 0;
-  /* A abertura sobe para trás da barra. */
-  margin-bottom: calc(-1 * var(--topo-altura));
-  background: rgb(8 18 29 / 0.94);
-}
-
-/* Transparente no alto da página, escura depois de rolar. Navegador sem
-   animação por rolagem fica com a barra escura, que é a cor da abertura. */
-@supports (animation-timeline: scroll()) {
-  .topo-sobre {
-    animation: topo-escurece linear both;
-    animation-timeline: scroll();
-    animation-range: 0 5rem;
-  }
-}
-
-@keyframes topo-escurece {
-  from {
-    background: transparent;
-  }
-}
-
 .home-texto {
   position: relative;
   z-index: 1;
@@ -549,12 +517,6 @@ html:has(.qh-barra-miolo) {
 .home-limite {
   margin-top: 1.5rem;
   color: var(--tinta-suave);
-}
-
-.qh-miniatura {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .qh-selo {
