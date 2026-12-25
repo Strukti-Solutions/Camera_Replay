@@ -137,13 +137,14 @@ export function periodoQueAbre(blocos: Bloco[], minuto: number | null): PeriodoA
   return blocos.length > 0 ? periodoDoInicio(Math.max(...inicios(blocos))) : "noite";
 }
 
-// O período pedido na URL; com uma reserva escolhida, o dela.
+// O período pedido na URL ou o que abre primeiro. Reserva escolhida que não aparece nele
+// leva ao período em que ela começa.
 export function periodoMostrado(
   p: { periodo: PeriodoAgenda | null; reserva: string | null }, blocos: Bloco[], minuto: number | null,
 ): PeriodoAgenda {
   if (p.periodo) return p.periodo;
-  const b = p.reserva === null ? undefined : blocos.find((x) => x.chave === p.reserva);
-  return b ? periodoDoInicio(b.inicio) : periodoQueAbre(blocos, minuto);
+  const abre = periodoQueAbre(blocos, minuto), b = blocos.find((x) => x.chave === p.reserva);
+  return !b || blocosDoPeriodo(abre, blocos, minuto).includes(b) ? abre : periodoDoInicio(b.inicio);
 }
 
 // Horas do quadro: da hora cheia do primeiro item visível à do último, somando todas

@@ -113,15 +113,18 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
       <div className="miolo-largo pn-corpo pn-agenda">
         <FiltrosDaAgenda pedido={pedido} links={links} agora={agora} porDia={porDia} quadras={quadras} />
         {busca !== null && achado !== null ? (
-          <ResultadoDaBusca
-            termo={busca}
-            achadas={achadas(achado.itens, pedido.quadra, agora)}
-            total={achado.total}
-            pagina={achado.pagina}
-            paginas={achado.paginas}
-            quadras={quadras}
-            links={links}
-          />
+          <>
+            <ResultadoDaBusca
+              termo={busca}
+              achadas={achadas(achado.itens, pedido.quadra, agora)}
+              total={achado.total}
+              pagina={achado.pagina}
+              paginas={achado.paginas}
+              quadras={quadras}
+              links={links}
+            />
+            <RecarregaAoVoltar />
+          </>
         ) : (
           <AgendaViva
             dados={{
@@ -132,7 +135,6 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
               passou,
               diaDaSemana: diaDaSemana(dia),
               dia,
-              base: links.base,
               volta: links.volta,
               quando: diaNaBarra(dia, agora),
               inicial: lerEscolha(pedido, blocos),
@@ -166,7 +168,6 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
             )}
           </AgendaViva>
         )}
-        <RecarregaAoVoltar />
       </div>
     </main>
   );

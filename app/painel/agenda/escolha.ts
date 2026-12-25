@@ -43,9 +43,10 @@ export function valida(e: Escolha, blocos: Bloco[]): Escolha {
   return { ...e, cancelando: e.cancelando && b.tipo === "reserva" && b.tempo === "futuro" };
 }
 
-export function lerEscolha(p: Pick<PedidoAgenda, "reserva" | "cancelar" | "livres">, blocos: Bloco[]): Escolha {
+export function lerEscolha(p: Pick<PedidoAgenda, "dia" | "reserva" | "cancelar" | "livres">, blocos: Bloco[]): Escolha {
   if (p.reserva !== null) return valida({ tipo: "item", chave: p.reserva, cancelando: p.cancelar }, blocos);
-  const [quadraId, ...trechos] = (p.livres ?? "").split(".");
+  const [quadraId, dia, ...trechos] = (p.livres ?? "").split(".");
+  if (dia !== p.dia) return NADA;
   return escolherLivres(quadraId, trechos.map((t) => `${quadraId}.${t}`), blocos);
 }
 
@@ -62,22 +63,24 @@ export function livresDoDia(quadraId: string, blocos: Bloco[]): Escolha {
   return escolherLivres(quadraId, livresDa(quadraId, blocos).map((b) => b.chave), blocos);
 }
 
-// A chave do livre já começa com a quadra: na URL ela aparece uma vez só.
-export function comEscolha(base: string, e: Escolha): string {
-  if (e.tipo === "nada") return base;
+// A tela em que se escolhe. `volta` é o endereço dela sem a escolha e sem aviso.
+type Tela = { volta: string; dia: string };
+
+// A chave do livre já começa com a quadra: na URL ela aparece uma vez só. Os livres levam
+// também o dia, porque o endereço de hoje não o diz e pode ser aberto de novo amanhã.
+export function comEscolha({ volta, dia }: Tela, e: Escolha): string {
+  if (e.tipo === "nada") return volta;
   const parte =
     e.tipo === "livres"
-      ? `livres=${[e.quadraId, ...e.chaves.map((c) => c.slice(e.quadraId.length + 1))].join(".")}`
+      ? `livres=${[e.quadraId, dia, ...e.chaves.map((c) => c.slice(e.quadraId.length + 1))].join(".")}`
       : `reserva=${e.chave}${e.cancelando ? "&cancelar=1" : ""}`;
-  return `${base}${base.includes("?") ? "&" : "?"}${parte}`;
+  return `${volta}${volta.includes("?") ? "&" : "?"}${parte}`;
 }
-
-type Tela = { dia: string; base: string };
 
 // Chegaram dados do servidor. Na mesma tela, a escolha fica, sem o que sumiu. Em outra, vale
 // a do endereço dela. Se só o dia mudou, virou meia-noite: a escolha era de ontem.
 export function aoReceber(atual: Tela & { escolha: Escolha }, nova: Tela & { inicial: Escolha }, blocos: Bloco[]): Escolha {
-  if (nova.base !== atual.base) return nova.inicial;
+  if (nova.volta !== atual.volta) return nova.inicial;
   return nova.dia === atual.dia ? valida(atual.escolha, blocos) : NADA;
 }
 

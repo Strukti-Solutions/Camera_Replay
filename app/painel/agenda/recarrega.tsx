@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { deveRecarregar } from "./busca";
+import { useEffect, useRef } from "react";
+import { vigiarAba } from "./vigia";
 
 // Sem rede, o refresh do Next vira uma navegação comum e abre a página de erro do
 // navegador. O aparelho que acaba de acordar leva uns segundos para ter rede: antes de
@@ -10,41 +10,31 @@ import { deveRecarregar } from "./busca";
 const temRede = () => fetch("/icon.svg", { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false);
 
 // O celular guarda a aba aberta de um dia para o outro. Quem volta depois de 1 minuto ou
-// mais fora recebe a Agenda de agora; o que está escolhido ou escrito fica (AgendaViva).
-export function RecarregaAoVoltar() {
+// mais fora recebe a Agenda de agora. Quem troca o endereço por conta própria (AgendaViva)
+// avisa a vigia que sai daqui, para a atualização a caminho não se perder.
+export function useVoltaParaAba() {
   const router = useRouter();
+  const vigia = useRef<ReturnType<typeof vigiarAba> | null>(null);
   useEffect(() => {
-    let aberta = true;
-    let saiuEm: number | null = null;
-    let espera: ReturnType<typeof setTimeout> | undefined;
-    const voltou = async () => {
-      clearTimeout(espera);
-      const desde = saiuEm;
-      if (document.hidden || desde === null) return;
-      saiuEm = null;
-      if (!deveRecarregar(desde, Date.now())) return;
-      const rede = await temRede();
-      if (!aberta) return;
-      if (rede) return router.refresh();
-      saiuEm ??= desde;
-      espera = setTimeout(voltou, 5_000);
-    };
-    const mudou = () => {
-      if (document.hidden) saiuEm ??= Date.now();
-      else voltou();
-    };
+    const aba = vigiarAba({ escondida: document.hidden, temRede, atualizar: () => router.refresh() });
+    vigia.current = aba;
+    const mudou = () => (document.hidden ? aba.saiu() : aba.voltou());
     // Página que o navegador guardou inteira e trouxe de volta com o botão voltar.
     const guardada = (e: PageTransitionEvent) => {
-      if (e.persisted) voltou();
+      if (e.persisted) mudou();
     };
     document.addEventListener("visibilitychange", mudou);
     window.addEventListener("pageshow", guardada);
     return () => {
-      aberta = false;
-      clearTimeout(espera);
+      aba.fechar();
       document.removeEventListener("visibilitychange", mudou);
       window.removeEventListener("pageshow", guardada);
     };
   }, [router]);
+  return vigia;
+}
+
+export function RecarregaAoVoltar() {
+  useVoltaParaAba();
   return null;
 }

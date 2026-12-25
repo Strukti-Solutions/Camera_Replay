@@ -10,7 +10,7 @@ import { poolCompartilhado } from "@/app/lib/pool";
 import { MOTIVO_BLOQUEIO_MAX, MOTIVO_CANCELAMENTO_MAX, bloquearHorarios, cancelarPeloDono, removerBloqueio } from "@/app/lib/reservas";
 import { exigirSessao } from "@/app/painel/sessao-atual";
 import { MSG_BLOQUEIO_NAO_REMOVIDO, MSG_DONO_NAO_CANCELOU, MSG_FALTA_MOTIVO, MSG_MOTIVO_LONGO, MSG_TENTE_DE_NOVO } from "./mensagens";
-import { comAviso, voltaSegura } from "./url";
+import { comAviso, textoDoBloqueio, voltaSegura } from "./url";
 
 // Server Actions são endpoints públicos: cada uma confere a sessão e usa só o
 // arenaId dela e o relógio do servidor. Id de outra arena = inexistente (a lib
@@ -86,5 +86,7 @@ export async function bloquearAction(_e: EstadoAgenda, form: FormData): Promise<
     return recusar(MSG_TENTE_DE_NOVO, motivo);
   }
   if (!r.ok) return recusar(r.erro, motivo, motivo.length > MOTIVO_BLOQUEIO_MAX ? "motivo" : null);
+  // Todos tomados no meio tempo: nada mudou, então não há o que avisar como feito.
+  if (r.bloqueados === 0) return recusar(textoDoBloqueio(0, r.pulados), motivo);
   voltarComAviso(form, { bloqueados: String(r.bloqueados), pulados: String(r.pulados) });
 }

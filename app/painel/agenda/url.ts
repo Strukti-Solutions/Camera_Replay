@@ -76,13 +76,12 @@ export function hrefAgenda(a: Partial<PedidoAgenda>, hoje: string): string {
 
 export type LinksDaAgenda = ReturnType<typeof linksDaAgenda>;
 
-// Os caminhos a partir da tela de agora. `base` é ela sem a escolha; `volta`, a base
-// sem o aviso, para onde a ação leva. Trocar de dia só mantém a quadra e o calendário.
+// Os caminhos a partir da tela de agora. `volta` é ela sem a escolha e sem o aviso, para
+// onde a ação leva. Trocar de dia só mantém a quadra e o calendário.
 export function linksDaAgenda(p: PedidoAgenda, hoje: string) {
   const tela: PedidoAgenda = { ...p, reserva: null, cancelar: false, livres: null };
   const href = (a: Partial<PedidoAgenda>) => hrefAgenda(a, hoje);
   return {
-    base: href(tela),
     volta: href({ ...tela, aviso: null }),
     semBusca: href({ ...tela, busca: null, pagina: 1 }),
     dia: (dia: string) => href({ dia, quadra: p.quadra, mes: p.mes }),
@@ -110,15 +109,18 @@ export function comAviso(volta: string, aviso: Record<string, string>): string {
   return `${caminho}?${q.toString()}`;
 }
 
+// O que saiu de um bloqueio: o aviso e, quando nenhum horário deu, o erro na barra.
+export function textoDoBloqueio(bloqueados: number, pulados: number): string {
+  const feito = bloqueados === 0 ? "Nenhum horário bloqueado." : `${plural(bloqueados, "horário bloqueado", "horários bloqueados")}.`;
+  if (pulados > 0) return `${feito} ${plural(pulados, "pulado (já ocupado ou começado)", "pulados (já ocupados ou começados)")}.`;
+  return bloqueados === 0 ? feito : `${feito} Ninguém consegue reservar.`;
+}
+
 // Textos fixos, montados só com números: nada do que vem na URL aparece na tela.
 export function textoDoAviso(a: Aviso | null): string | null {
   if (a === null) return null;
-  if ("ok" in a) {
-    if (a.ok === "cancelada") return "Reserva cancelada. O horário voltou a ficar livre e o jogador vai receber um e-mail.";
-    if (a.ok === "bloqueado") return textoDoAviso({ bloqueados: 1, pulados: 0 });
-    return "Horário desbloqueado. Os jogadores já podem reservar.";
-  }
-  const feito = a.bloqueados === 0 ? "Nenhum horário bloqueado." : `${plural(a.bloqueados, "horário bloqueado", "horários bloqueados")}.`;
-  if (a.pulados > 0) return `${feito} ${plural(a.pulados, "pulado (já ocupado ou começado)", "pulados (já ocupados ou começados)")}.`;
-  return a.bloqueados === 0 ? feito : `${feito} Ninguém consegue reservar.`;
+  if (!("ok" in a)) return textoDoBloqueio(a.bloqueados, a.pulados);
+  if (a.ok === "cancelada") return "Reserva cancelada. O horário voltou a ficar livre e o jogador vai receber um e-mail.";
+  if (a.ok === "bloqueado") return textoDoBloqueio(1, 0);
+  return "Horário desbloqueado. Os jogadores já podem reservar.";
 }

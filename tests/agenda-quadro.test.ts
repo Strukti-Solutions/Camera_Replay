@@ -59,6 +59,11 @@ test("outro dia abre em noite, tarde ou manhã; com reserva na URL, no período 
   expect([mostra(null, "Campo 1-840"), mostra("noite", "Campo 1-840"), mostra(null, "de outra arena"), mostra(null, null)]).toEqual(["tarde", "noite", "agora", "agora"]);
 });
 
+test("escolher uma reserva à vista não troca o período da tela", () => {
+  const dia = blocos([item("Campo 1", 840, 900), item("Campo 1", 1200, 1260)], horas(1260, 1320));
+  expect([null, "Campo 1-1200", "Campo 1-840"].map((reserva) => q.periodoMostrado({ periodo: null, reserva }, dia, 1160))).toEqual(["agora", "agora", "tarde"]);
+});
+
 test("item que passa da virada aparece nos dois períodos e conta em um", () => {
   const b = blocos([item("Campo 1", 1050, 1140)], [], 600);
   expect([q.blocosDoPeriodo("tarde", b, 600).length, q.blocosDoPeriodo("noite", b, 600).length]).toEqual([1, 1]);

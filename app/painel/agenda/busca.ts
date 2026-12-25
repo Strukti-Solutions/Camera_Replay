@@ -3,7 +3,7 @@ import type { ItemAgenda } from "@/app/lib/reservas";
 import { normalizar } from "@/app/lib/texto-busca";
 import { dasAs, diaNaBarra, textoValor } from "../textos";
 import { faixaDoDono } from "./dias";
-import { minutosDoItem, quemCancelou } from "./quadro";
+import { minutosDoItem, periodoDoInicio, quemCancelou } from "./quadro";
 import { hrefAgenda } from "./url";
 
 // A busca por jogador e a volta para a aba. Sem banco: a tela de busca também usa no navegador.
@@ -35,13 +35,14 @@ export function achadas(itens: ItemAgenda[], quadra: string | null, agora: Date)
     const horario = minutosDoItem(i);
     const { dia } = horario;
     const cancelada = i.situacao === "cancelada";
+    const escolhida = cancelada ? {} : { periodo: periodoDoInicio(horario.inicio), reserva: i.id };
     return {
       id: i.id,
       quadraId: i.quadraId,
       jogador: i.jogador ?? "Conta apagada",
       onde: `${i.quadra}, ${diaNaBarra(dia, agora)}, ${dasAs(horario)}`,
       situacao: cancelada ? quemCancelou(i) : `${textoValor(i.totalCentavos ?? 0)} ${i.pagamento === "online" ? "pago online" : "na arena"}`,
-      href: dia < de || dia > ate ? null : hrefAgenda({ dia, quadra, reserva: cancelada ? null : i.id }, hojeLocal(agora)),
+      href: dia < de || dia > ate ? null : hrefAgenda({ dia, quadra, ...escolhida }, hojeLocal(agora)),
     };
   });
 }

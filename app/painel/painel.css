@@ -931,24 +931,16 @@ html:has(.pn-casca) {
   text-decoration: none;
 }
 
-/* A âncora e o foco do teclado param abaixo da régua grudada e, com a barra aberta, acima dela. */
+/* A âncora e o foco do teclado param abaixo da régua grudada. */
 .pn-bloco,
 .pn-nome {
   scroll-margin-top: 3rem;
 }
 
-.pn-agenda:has(.pn-barra) :is(.pn-bloco, .pn-nome) {
-  scroll-margin-bottom: 10rem;
-}
-
-/* No celular em pé a barra é mais alta, e o bloco para com os vizinhos à vista. */
+/* No celular em pé, o bloco para com os vizinhos à vista. */
 @media (max-width: 55.99rem) and (min-height: 34rem) {
   .pn-bloco {
     scroll-margin-top: 5.5rem;
-  }
-
-  .pn-agenda:has(.pn-barra) :is(.pn-bloco, .pn-nome) {
-    scroll-margin-bottom: 18.5rem;
   }
 }
 
@@ -1666,6 +1658,30 @@ a.pn-reserva:hover {
   font-weight: 600;
 }
 
+/* Com a barra aberta, o foco do teclado e a âncora param acima dela, em toda a página. A
+   altura certa vem de agenda-viva.tsx; estas valem até lá e sem JavaScript. */
+.pn-tela {
+  --barra-altura: 10rem;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-tela {
+    --barra-altura: 18rem;
+  }
+}
+
+.pn-tela:has(.pn-barra) :is(a, button, input, [tabindex]):not(.pn-barra *) {
+  scroll-margin-bottom: calc(var(--barra-altura) + 0.5rem);
+}
+
+/* No celular em pé, se falta altura, ver o bloco inteiro vale mais que ver os de cima. Os
+   7,75rem são um bloco de 1h30 e as folgas. */
+@media (max-width: 55.99rem) and (min-height: 34rem) {
+  .pn-tela:has(.pn-barra) .pn-bloco {
+    scroll-margin-top: clamp(3rem, 100dvh - var(--topo-altura) - var(--abas-altura) - var(--barra-altura) - 7.75rem, 5.5rem);
+  }
+}
+
 /* Filha direta da coluna que ocupa a página: gruda embaixo do começo ao fim dela. */
 .pn-barra {
   position: sticky;
@@ -1690,7 +1706,7 @@ a.pn-reserva:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
   border-radius: 12px 12px 0 0;
   background: var(--navy-950);
   box-shadow: 0 0 0 1px var(--navy-700);
@@ -1928,6 +1944,24 @@ a.pn-reserva:hover {
 
   .pn-barra-acoes .botao {
     flex: 1 1 auto;
+  }
+}
+
+/* Celular deitado: a barra toma o lugar do menu e, se ainda não couber, rola por dentro. */
+@media (max-height: 24rem) {
+  .pn-barra {
+    bottom: 0;
+  }
+
+  .pn-barra-miolo {
+    max-height: calc(100dvh - var(--topo-altura));
+    padding-bottom: calc(0.875rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+
+  .pn-casca:has(.pn-barra) .pn-menu {
+    translate: 0 100%;
+    transition-delay: 0s !important;
   }
 }
 

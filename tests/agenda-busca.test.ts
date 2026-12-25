@@ -19,8 +19,8 @@ test("cada reserva achada, com o caminho para o dia", () => {
   const cancelada = { situacao: "cancelada", canceladaPor: "jogador" };
   const lista = [item("2027-01-14"), item("2027-01-15", { totalCentavos: 16000, pagamento: "arena" }), item("2027-01-10", cancelada), item("2026-09-30")];
   expect(achadas(lista, "c1", AGORA).map((a) => [a.onde, a.situacao, a.href])).toEqual([
-    ["Campo 1, hoje, das 18h às 19h", "R$ 220 pago online", "/painel?quadra=c1&reserva=r1"],
-    ["Campo 1, amanhã, das 18h às 19h", "R$ 160 na arena", "/painel?dia=2027-01-15&quadra=c1&reserva=r1"],
+    ["Campo 1, hoje, das 18h às 19h", "R$ 220 pago online", "/painel?periodo=noite&quadra=c1&reserva=r1"],
+    ["Campo 1, amanhã, das 18h às 19h", "R$ 160 na arena", "/painel?dia=2027-01-15&periodo=noite&quadra=c1&reserva=r1"],
     ["Campo 1, domingo, 10 de janeiro, das 18h às 19h", "Cancelada pelo jogador", "/painel?dia=2027-01-10&quadra=c1"],
     ["Campo 1, quarta, 30 de setembro, das 18h às 19h", "R$ 220 pago online", null],
   ]);

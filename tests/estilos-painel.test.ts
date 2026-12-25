@@ -52,7 +52,18 @@ test("numa tela que cabe inteira, o topo continua transparente sobre a cena", ()
   expect(GLOBAL).toMatch(/@keyframes topo-escurece \{\s*to \{\s*background: rgb\(8 18 29 \/ 0\.94\);/);
 });
 
+test("com a barra aberta, o foco do teclado para acima dela em toda a página, pela altura que a tela mede", () => {
+  expect(CSS).toMatch(/\.pn-tela:has\(\.pn-barra\) :is\([^)]*\):not\(\.pn-barra \*\) \{\s*scroll-margin-bottom: calc\(var\(--barra-altura\) \+/);
+  expect(TELAS).toContain('setProperty("--barra-altura"');
+  expect(CSS).toMatch(/\.pn-tela:has\(\.pn-barra\) \.pn-bloco \{\s*scroll-margin-top: clamp\([^;]*var\(--barra-altura\)/); // sobe menos quando falta altura
+});
+
 test("botão cheio continua cheio com o ponteiro em cima: .botao:hover trocaria só o fundo, e o texto sumiria", () => {
   const semHover = ["botao-cheio", "botao-perigo-cheio"].filter((c) => !new RegExp(`\\.${c}:hover\\s*\\{\\s*background:`).test(GLOBAL));
   expect(semHover).toEqual([]);
+});
+
+test("em tela baixa, de qualquer largura, a barra não passa do topo: rola por dentro", () => {
+  expect(CSS).toMatch(/@media \(max-height: 24rem\) \{[^@]*\.pn-barra-miolo \{\s*max-height: calc\(100dvh - var\(--topo-altura\)\);[^}]*overflow-y: auto;/);
+  expect(CSS).toMatch(/\.pn-barra-miolo \{[^}]*padding: 0\.75rem 1\.5rem calc\(0\.75rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
 });

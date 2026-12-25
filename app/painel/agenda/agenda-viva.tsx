@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { BarraDaEscolha, type Passo } from "./barra";
 import { aoReceber, chavesDe, comEscolha, dadosDaBarra, livresDoDia, NADA, tocar, type Escolha } from "./escolha";
 import { blocosDoPeriodo, type Bloco } from "./quadro";
 import { QuadroDoDia, type QuadroProps } from "./quadro-do-dia";
+import { useVoltaParaAba } from "./recarrega";
 
 export type DadosAgenda = Omit<QuadroProps, "escolhidos" | "hrefDo" | "aoTocar"> & {
   dia: string;
-  base: string; // o endereço da tela sem a escolha
-  volta: string; // para onde a ação leva: a base sem o aviso
+  volta: string; // o endereço da tela sem a escolha e sem o aviso: para onde a ação leva
   quando: string; // o dia escrito na barra
   inicial: Escolha; // a escolha que veio no endereço
   aviso: string | null;
@@ -33,12 +33,13 @@ function destampar(bloco: Element, barra: Element) {
 // sem encher o histórico. Tudo o que se toca é um link para a mesma tela com outra escolha,
 // e é por ele que a Agenda funciona sem JavaScript.
 export function AgendaViva({ dados, cabeca, children }: { dados: DadosAgenda; cabeca: ReactNode; children?: ReactNode }) {
-  const { base, volta, blocos, quadras } = dados;
+  const { volta, blocos, quadras } = dados;
+  const vigia = useVoltaParaAba();
   const [tela, setTela] = useState({ dados, escolha: dados.inicial, aviso: dados.aviso });
   const [rascunho, setRascunho] = useState<{ dono: string; motivo: string } | null>(null);
   let { escolha, aviso } = tela;
   if (tela.dados !== dados) {
-    escolha = aoReceber({ dia: tela.dados.dia, base: tela.dados.base, escolha }, dados, blocos);
+    escolha = aoReceber({ ...tela.dados, escolha }, dados, blocos);
     aviso = dados.aviso;
     setTela({ dados, escolha, aviso });
   }
@@ -63,7 +64,8 @@ export function AgendaViva({ dados, cabeca, children }: { dados: DadosAgenda; ca
     focar.current = foco;
     mostrar.current = "ao tocar";
     setTela({ dados, escolha: nova, aviso });
-    window.history.replaceState(null, "", comEscolha(base, nova));
+    window.history.replaceState(null, "", comEscolha(dados, nova));
+    vigia.current?.trocouEndereco();
   }
 
   // Ação recusada: sai o aviso da anterior, que diria o contrário do erro na barra.
@@ -75,7 +77,7 @@ export function AgendaViva({ dados, cabeca, children }: { dados: DadosAgenda; ca
   // Os links recarregam a página quando não há JavaScript: a âncora a leva de volta ao bloco,
   // e o aviso da ação anterior não vai junto.
   const passo = (nova: Escolha, foco: () => string | null): Passo => ({
-    href: `${comEscolha(volta, nova)}#${ancora}`,
+    href: `${comEscolha(dados, nova)}#${ancora}`,
     onClick: (e) => {
       if (outraAba(e)) return;
       e.preventDefault();
@@ -107,25 +109,35 @@ export function AgendaViva({ dados, cabeca, children }: { dados: DadosAgenda; ca
     mostrar.current = null;
   });
 
-  // A barra também cresce sem a escolha mudar: uma mensagem de erro, a tela que gira.
+  // A página sabe a altura da barra, para o foco e a âncora pararem acima dela (painel.css).
+  // Ela também cresce sem a escolha mudar: uma mensagem de erro, a tela que gira.
   const aberta = barra !== null;
-  useEffect(() => {
-    const el = refBarra.current;
-    if (!aberta || !el) return;
-    let altura = el.offsetHeight;
+  useLayoutEffect(() => {
+    const el = refBarra.current, pagina = el?.closest("main");
+    if (!aberta || !el || !pagina) return;
+    let altura = 0;
+    const medir = () => {
+      altura = el.offsetHeight;
+      pagina.style.setProperty("--barra-altura", `${altura}px`);
+    };
+    medir();
     const olho = new ResizeObserver(() => {
       if (el.offsetHeight > altura && aVista.current) destampar(aVista.current, el);
-      altura = el.offsetHeight;
+      medir();
     });
     olho.observe(el);
-    return () => olho.disconnect();
+    return () => {
+      olho.disconnect();
+      pagina.style.removeProperty("--barra-altura");
+    };
   }, [aberta]);
 
   // Chegaram dados: se vieram de uma ação feita aqui, o aviso dela ganha o foco.
   useEffect(() => {
     if (emCurso && dados.aviso !== null) refAviso.current?.focus();
     emCurso = false;
-  }, [dados]);
+    vigia.current?.chegou();
+  }, [dados, vigia]);
 
   useEffect(() => {
     if (!aberta) return;
@@ -150,7 +162,7 @@ export function AgendaViva({ dados, cabeca, children }: { dados: DadosAgenda; ca
         <QuadroDoDia
           {...dados}
           escolhidos={new Set(escolhidos)}
-          hrefDo={(b) => `${comEscolha(volta, tocar(escolha, b, blocos))}#b-${b.chave}`}
+          hrefDo={(b) => `${comEscolha(dados, tocar(escolha, b, blocos))}#b-${b.chave}`}
           aoTocar={aoTocar}
         />
         <p className="so-leitor" role="status">
