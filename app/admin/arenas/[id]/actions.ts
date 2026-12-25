@@ -42,6 +42,7 @@ function revalidar(arenaId: string) {
   revalidatePath("/admin");
   // O dono vê o estado das quadras e câmeras.
   revalidatePath("/painel");
+  revalidatePath("/painel/quadras");
   revalidatePath("/painel/quadras/[id]", "page");
 }
 

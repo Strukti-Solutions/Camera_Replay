@@ -62,7 +62,7 @@ test("jogador cancela: dono recebe o aviso e o jogador a confirmação", async (
   expect(dono.assunto).toBe("Reserva cancelada pelo jogador · Quadra 1");
   expect(dono.texto).toContain("Ana cancelou a reserva");
   expect(dono.texto).toContain("Terça-feira, 10 de novembro · 18h às 20h");
-  expect(dono.texto).toContain(`${APP}/painel/reservas?dia=2026-11-10`);
+  expect(dono.texto).toContain(`${APP}/painel?dia=2026-11-10`);
   const jog = c.enviados.find((m) => m.para === "ana@x.com")!;
   expect(jog.assunto).toBe("Reserva cancelada · Arena Sol");
   expect(jog.texto).toContain("Sua reserva na Arena Sol foi cancelada");

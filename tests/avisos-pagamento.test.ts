@@ -50,5 +50,6 @@ test("pagamento confirmado: jogador recebe a confirmação e o dono o aviso de r
   const dono = msgs.find((m) => m.para === "dono@arena.com")!;
   expect(dono.assunto).toBe("Nova reserva paga · Quadra 1");
   expect(dono.texto).toContain("Ana reservou e pagou online R$ 200,00");
+  expect(dono.texto).toContain(`${APP}/painel?dia=2026-11-10`);
   expect(dono.texto).not.toContain("ana@x.com");
 });

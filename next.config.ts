@@ -18,6 +18,13 @@ const config: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
         ],
       },
+      // No painel, same-origin: outro site continua sem receber o endereço, e os
+      // formulários funcionam sem JavaScript. Com no-referrer o navegador manda
+      // "Origin: null" nesse envio, e o Next responde 500. A última regra ganha.
+      {
+        source: "/painel/:path*",
+        headers: [{ key: "Referrer-Policy", value: "same-origin" }],
+      },
     ];
   },
 };

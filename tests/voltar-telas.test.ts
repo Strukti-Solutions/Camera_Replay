@@ -7,7 +7,8 @@ const EXCECOES = [
   "app/page.tsx",
   "app/minhas-reservas/page.tsx",
   "app/painel/page.tsx",
-  "app/painel/reservas/page.tsx",
+  "app/painel/quadras/page.tsx",
+  "app/painel/reservas/page.tsx", // só leva o endereço antigo para a Agenda
   "app/painel/arena/page.tsx",
   "app/admin/page.tsx",
   "app/admin/entrar/page.tsx",
