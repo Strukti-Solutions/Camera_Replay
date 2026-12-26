@@ -6,7 +6,7 @@ import { FOTOS_MAX_ARENA, listarFotos } from "@/app/lib/fotos";
 import { poolCompartilhado } from "@/app/lib/pool";
 import { lerConfigR2 } from "@/app/lib/r2";
 import { Abertura } from "../abertura";
-import { FotosDoDono } from "../fotos/fotos";
+import { GaleriaDoDono } from "../fotos/galeria";
 import { exigirSessao } from "../sessao-atual";
 import { FormularioArena } from "./formulario";
 import { MapinhaArena } from "./mapinha";
@@ -29,40 +29,30 @@ export default async function PaginaArena() {
   ]);
   return (
     <main className="pn-tela">
-      <Abertura titulo="Arena" />
-      <div className="miolo-largo painel pn-corpo">
-        <div className="nao-imprimir">
-          {dados ? (
-            <>
-              <p>O endereço ajuda os jogadores a encontrar a arena no mapa.</p>
-              <FormularioArena nome={dados.nome} endereco={dados.endereco} />
-              <section className="secao" aria-labelledby="titulo-mapa">
-                <h2 id="titulo-mapa">No mapa</h2>
-                {dados.coordenadas ? (
-                  <>
-                    <p className="suave">É aqui que a arena aparece para os jogadores.</p>
-                    <MapinhaArena latitude={dados.coordenadas.latitude} longitude={dados.coordenadas.longitude} nome={dados.nome} />
-                  </>
-                ) : (
-                  <p className="suave">Salve o endereço para a arena aparecer no mapa.</p>
-                )}
-              </section>
-              <section className="secao" aria-labelledby="titulo-fotos">
-                <h2 id="titulo-fotos">Fotos da arena</h2>
-                <FotosDoDono
-                  quadraId={null}
-                  fotos={fotos}
-                  max={FOTOS_MAX_ARENA}
-                  armazenamento={lerConfigR2() !== null}
-                  rotulo="da arena"
-                />
-              </section>
-            </>
-          ) : (
-            <p role="alert">Arena não encontrada.</p>
+      <Abertura titulo={sessao.arenaNome}>
+        <p className="pn-abertura-linha">É assim que os jogadores encontram a arena no mapa e na busca.</p>
+      </Abertura>
+      <div className="miolo-largo pn-corpo">
+        <section className="pn-painel pn-arena nao-imprimir" aria-labelledby="titulo-dados">
+          <h2 id="titulo-dados" className="so-leitor">
+            Nome e endereço
+          </h2>
+          {!dados && <p role="alert">Arena não encontrada.</p>}
+          {dados && <FormularioArena nome={dados.nome} endereco={dados.endereco} />}
+          {dados?.coordenadas && (
+            <div className="pn-mapa">
+              <MapinhaArena latitude={dados.coordenadas.latitude} longitude={dados.coordenadas.longitude} nome={dados.nome} />
+              <p>É aqui que a arena aparece para os jogadores.</p>
+            </div>
           )}
+          {dados && !dados.coordenadas && <p className="pn-mapa-vazio">Salve o endereço para a arena aparecer no mapa.</p>}
+        </section>
+        <div className="pn-duas">
+          <QrDaArena arena={sessao.arenaNome} slug={slug} />
+          <div className="nao-imprimir">
+            <GaleriaDoDono quadraId={null} fotos={fotos} max={FOTOS_MAX_ARENA} armazenamento={lerConfigR2() !== null} rotulo="da arena" />
+          </div>
         </div>
-        <QrDaArena arena={sessao.arenaNome} slug={slug} />
         {/* No celular o topo não tem "Sair". */}
         <form action={sairAction} className="pn-sair nao-imprimir">
           <button type="submit" className="botao">
