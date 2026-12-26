@@ -53,16 +53,8 @@ html:has(.pn-casca) {
   flex-direction: column;
 }
 
-/* O título saiu do conteúdo para a faixa: a primeira seção começa sem o fio. */
-.pn-corpo > .secao:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-
 /* Nome de quadra comprido e sem espaço não alarga a página. */
-.pn-corpo h3,
-.pn-corpo .confirmar-caixa > p {
+.pn-corpo h3 {
   overflow-wrap: anywhere;
 }
 

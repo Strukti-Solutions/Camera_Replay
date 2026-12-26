@@ -29,10 +29,8 @@ const regra = (seletor: string) =>
   [...CSS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter(([, s]) => s.split(",").some((x) => x.replace(/\s+/g, " ").trim() === seletor)).map(([, , r]) => r.replace(/\s+/g, " ").trim()).join(" ");
 
 test("nome de quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
-  for (const s of [".pn-corpo h3", ".pn-corpo .confirmar-caixa > p", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte"])
+  for (const s of [".pn-corpo h3", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte"])
     expect(regra(s), s).toContain("overflow-wrap: anywhere");
-  // Só a pergunta: na caixa inteira, o texto dos botões sai partido ("Bloque / ar").
-  expect(regra(".pn-corpo .confirmar-caixa")).not.toContain("overflow-wrap");
 });
 
 // A faixa de cima não vai para o papel; subindo como na tela, o painel começaria fora da folha.

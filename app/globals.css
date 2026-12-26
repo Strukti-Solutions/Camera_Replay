@@ -768,14 +768,6 @@ video {
   gap: 1rem;
 }
 
-.secao-cabeca {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
 .atalhos {
   display: flex;
   flex-wrap: wrap;
@@ -855,28 +847,14 @@ video {
   color: var(--perigo);
 }
 
-.selo-revogado,
-.selo-status {
+.selo-revogado {
   display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: var(--raio-campo);
   border: 1.5px solid currentColor;
+  color: var(--perigo);
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.selo-revogado,
-.selo-falhou {
-  color: var(--perigo);
-}
-
-.selo-pronto {
-  color: var(--sucesso);
-}
-
-.selo-parcial {
-  border-color: var(--borda-selo);
-  color: var(--tinta);
 }
 
 .motivo {

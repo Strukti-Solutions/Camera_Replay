@@ -1,7 +1,7 @@
 "use client";
 
 import { Confirmar } from "@/app/painel/quadras/[id]/formularios";
-import { apagarFotoAction, capaFotoAction, enviarFotosAction, moverFotoAction } from "./actions";
+import type { apagarFotoAction, capaFotoAction, enviarFotosAction, moverFotoAction } from "./actions";
 import { erroDoEnvio, textoDoEnvio, useEnvioDeFotos } from "./envio";
 
 type Props = {
@@ -10,9 +10,8 @@ type Props = {
   max: number;
   armazenamento: boolean; // R2 configurado
   rotulo: string; // "da arena" ou "da quadra"
-  // Super admin: ações dele, a arena num campo oculto e as imagens pela rota /admin/fotos.
-  // Sem isto, valem as ações do dono (arena da sessão) e a rota pública.
-  admin?: { acoes: AcoesFotos; arenaId: string };
+  // Ações do super admin, com a arena num campo oculto.
+  admin: { acoes: AcoesFotos; arenaId: string };
 };
 
 export type AcoesFotos = {
@@ -22,19 +21,15 @@ export type AcoesFotos = {
   capa: typeof capaFotoAction;
 };
 
-const ACOES_DO_DONO: AcoesFotos = {
-  enviar: enviarFotosAction, apagar: apagarFotoAction, mover: moverFotoAction, capa: capaFotoAction,
-};
-
-// Fotos do dono: grade com capa, mover, usar como capa e apagar; envio com a
+// Fotos de uma arena no /admin: grade com capa, mover, usar como capa e apagar; envio com a
 // foto reduzida no navegador. Sem JavaScript, o formulário envia o arquivo original.
+// O dono usa a galeria.tsx.
 export function FotosDoDono({ quadraId, fotos, max, armazenamento, rotulo, admin }: Props) {
-  const acoes = admin?.acoes ?? ACOES_DO_DONO;
-  const arena = admin ? <input type="hidden" name="arenaId" value={admin.arenaId} /> : null;
-  const srcFoto = (id: string) => (admin ? `/admin/fotos/${id}` : `/fotos/${id}`);
+  const { acoes } = admin;
+  const arena = <input type="hidden" name="arenaId" value={admin.arenaId} />;
   const vagas = Math.max(0, max - fotos.length);
   const { acaoForm, campo, montado, enviando, progresso, resultado, enviarEscolhidas } = useEnvioDeFotos({
-    quadraId, vagas, enviar: acoes.enviar, arenaId: admin?.arenaId,
+    quadraId, vagas, enviar: acoes.enviar, arenaId: admin.arenaId,
   });
   const erro = erroDoEnvio(resultado);
 
@@ -50,7 +45,7 @@ export function FotosDoDono({ quadraId, fotos, max, armazenamento, rotulo, admin
             <li key={f.id} className="ft-item">
               <div className="ft-moldura">
                 {/* eslint-disable-next-line @next/next/no-img-element -- rota própria, já com cache */}
-                <img src={srcFoto(f.id)} alt={`Foto ${i + 1} ${rotulo}`} loading="lazy" />
+                <img src={`/admin/fotos/${f.id}`} alt={`Foto ${i + 1} ${rotulo}`} loading="lazy" />
                 {i === 0 && <span className="ft-capa">Capa</span>}
               </div>
               <div className="ft-acoes">
@@ -90,7 +85,7 @@ export function FotosDoDono({ quadraId, fotos, max, armazenamento, rotulo, admin
                     acao={acoes.apagar}
                     campo="fotoId"
                     valor={f.id}
-                    extras={admin ? { arenaId: admin.arenaId } : undefined}
+                    extras={{ arenaId: admin.arenaId }}
                     rotulo="Apagar"
                     pergunta={`Apagar a foto ${i + 1}? Não dá para desfazer.`}
                     confirmar="Sim, apagar foto"
