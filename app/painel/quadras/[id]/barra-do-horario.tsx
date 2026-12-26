@@ -47,7 +47,7 @@ function Conteudo({
         </p>
       </div>
       {apagando ? (
-        <form ref={apagar.form} action={apagar.enviar} className="pn-barra-acoes">
+        <form {...apagar.form} className="pn-barra-acoes">
           <input type="hidden" name="horarioId" value={horario.id} />
           <button type="submit" className="botao botao-perigo-cheio" disabled={apagar.pendente}>
             {apagar.pendente ? "Aguarde…" : "Apagar"}
@@ -65,7 +65,7 @@ function Conteudo({
           </button>
         </form>
       ) : (
-        <form ref={editar.form} action={editar.enviar} noValidate className="pn-barra-form pn-barra-horario">
+        <form {...editar.form} noValidate className="pn-barra-form pn-barra-horario">
           <input type="hidden" name="horarioId" value={horario.id} />
           <CamposDoHorario
             prefixo="barra"

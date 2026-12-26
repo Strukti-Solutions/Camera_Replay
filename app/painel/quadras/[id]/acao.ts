@@ -1,4 +1,4 @@
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { MSG_TENTE_DE_NOVO } from "../../agenda/mensagens";
 import { comRede } from "../../com-rede";
 import type { EstadoHorario } from "./actions";
@@ -8,7 +8,7 @@ const semRede = (): EstadoHorario => ({ erro: MSG_TENTE_DE_NOVO, mensagem: null,
 
 // Uma ação de horário. Deu certo: quem chamou recebe a mensagem do servidor, para fechar e
 // mostrar. Recusada: o erro fica até `esquecer`, quando a pessoa mexe no que enviou, e o foco
-// volta para o botão, que o perde enquanto está desligado.
+// volta para o botão, que o perde enquanto está desligado. `form` vai inteiro no <form>.
 export function useAcaoDeHorario(
   acao: (estado: EstadoHorario, dados: FormData) => Promise<EstadoHorario>,
   aoConcluir: (mensagem: string) => void,
@@ -16,7 +16,7 @@ export function useAcaoDeHorario(
 ) {
   const [estado, enviar, pendente] = useActionState(comRede(acao, semRede), INICIAL);
   const [esquecida, setEsquecida] = useState(INICIAL);
-  const form = useRef<HTMLFormElement>(null);
+  const ref = useRef<HTMLFormElement>(null);
   const ouvintes = useRef({ aoConcluir, aoAgir });
   useEffect(() => {
     ouvintes.current = { aoConcluir, aoAgir };
@@ -28,7 +28,19 @@ export function useAcaoDeHorario(
     if (estado.versao === 0) return;
     ouvintes.current.aoAgir?.(false);
     if (estado.erro === null) ouvintes.current.aoConcluir(estado.mensagem ?? "");
-    else form.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
+    else ref.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
   }, [estado]);
-  return { erro: pendente || estado === esquecida ? null : estado.erro, esquecer: () => setEsquecida(estado), enviar, pendente, form };
+  // Com `action` no <form>, o React o limpa depois de responder, e as listas de escolha voltam
+  // para a primeira opção sem a tela saber: tentar de novo criaria no dia errado.
+  function aoEnviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const dados = new FormData(e.currentTarget);
+    startTransition(() => enviar(dados));
+  }
+  return {
+    erro: pendente || estado === esquecida ? null : estado.erro,
+    esquecer: () => setEsquecida(estado),
+    pendente,
+    form: { ref, onSubmit: aoEnviar },
+  };
 }

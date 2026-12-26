@@ -21,10 +21,11 @@ describe("resumoLote", () => {
     expect(resumoLote(1, 0)).toBe("1 horário criado.");
   });
   test("com pulados", () => {
-    expect(resumoLote(12, 3)).toBe("12 horários criados; 3 chocavam com os existentes e foram pulados.");
+    expect(resumoLote(12, 3)).toBe("12 horários criados; 3 batiam com outros que já existem.");
+    expect(resumoLote(1, 1)).toBe("1 horário criado; 1 batia com outro que já existe.");
   });
   test("nenhum criado", () => {
-    expect(resumoLote(0, 5)).toBe("Nenhum horário criado: todos chocavam com os existentes.");
+    expect(resumoLote(0, 5)).toBe("Nenhum horário criado: todos batiam com outros que já existem.");
   });
 });
 

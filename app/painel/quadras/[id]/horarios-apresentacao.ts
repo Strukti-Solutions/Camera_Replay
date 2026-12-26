@@ -10,10 +10,10 @@ export function avisoReservas(n: number): string | null {
 }
 
 export function resumoLote(criados: number, pulados: number): string {
-  if (criados === 0) return "Nenhum horário criado: todos chocavam com os existentes.";
+  if (criados === 0) return "Nenhum horário criado: todos batiam com outros que já existem.";
   const base = `${criados} ${criados === 1 ? "horário criado" : "horários criados"}`;
   if (pulados === 0) return `${base}.`;
-  return `${base}; ${pulados} ${pulados === 1 ? "chocava" : "chocavam"} com os existentes e ${pulados === 1 ? "foi pulado" : "foram pulados"}.`;
+  return `${base}; ${pulados} ${pulados === 1 ? "batia com outro que já existe" : "batiam com outros que já existem"}.`;
 }
 
 // Minutos desde 00:00 -> "HH:MM" para o campo de hora (1440 vira 00:00).
