@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from "react";
 import type { TipoDeQuadra } from "@/app/componentes/cena/geometria";
-import { MiniaturaDaQuadra } from "@/app/componentes/miniatura-quadra";
+import { BarraDeBaixo } from "../barra-de-baixo";
 import { comRede } from "../com-rede";
 import { IconeFechar } from "../icones";
 import { bloquearAction, cancelarReservaDonoAction, removerBloqueioAction, type EstadoAgenda } from "./actions";
@@ -38,29 +38,6 @@ function useAcao(acao: typeof bloquearAction, aoAgir: Comum["aoAgir"]) {
     form.current?.querySelector<HTMLElement>(estado.campo ? "input[name=motivo]" : "button")?.focus();
   }, [estado, aoAgir]);
   return { estado, enviar, pendente, form };
-}
-
-// O teclado do celular cobre a página sem encolhê-la, e a barra ficaria atrás dele: com um
-// campo dela em foco, ela sobe o que falta. A volta só vem quando o teclado fecha, nunca no
-// toque que tira o foco do campo: o botão fugiria do dedo.
-function useAcimaDoTeclado(barra: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const vista = window.visualViewport, el = barra.current;
-    if (!vista || !el) return;
-    let subiu = 0;
-    const acompanhar = () => {
-      const escrevendo = document.activeElement instanceof HTMLInputElement && el.contains(document.activeElement);
-      const coberto = subiu + el.getBoundingClientRect().bottom - (vista.offsetTop + vista.height);
-      subiu = escrevendo ? Math.max(0, Math.round(coberto)) : 0;
-      el.style.setProperty("--teclado", `${subiu}px`);
-    };
-    vista.addEventListener("resize", acompanhar);
-    vista.addEventListener("scroll", acompanhar);
-    return () => {
-      vista.removeEventListener("resize", acompanhar);
-      vista.removeEventListener("scroll", acompanhar);
-    };
-  }, [barra]);
 }
 
 function Enviar({ pendente, classe, children }: { pendente: boolean; classe: string; children: ReactNode }) {
@@ -170,45 +147,39 @@ function Desbloquear({ id, volta, aoAgir }: Pick<Comum, "volta" | "aoAgir"> & { 
 export function BarraDaEscolha({ ref, barra, tipo, dia, passos, ...comum }: PropsDaBarra) {
   const cancelando = barra.tipo === "reserva" && barra.cancelando;
   const valor = barra.tipo === "bloqueio" || cancelando ? null : barra.valor;
-  useAcimaDoTeclado(ref);
   return (
-    <section ref={ref} className="pn-barra nao-imprimir" aria-label="Horário escolhido">
-      <div className="pn-barra-miolo">
-        <span className="pn-mini">
-          <MiniaturaDaQuadra tipo={tipo} />
-        </span>
-        <div id="barra-texto" className="pn-barra-texto" tabIndex={-1}>
-          <b>{cancelando ? barra.pergunta : barra.nome}</b>
-          <p>{barra.onde}</p>
-          {cancelando && <p>{barra.aviso}</p>}
-          {barra.tipo === "livres" && barra.todos && <a {...passos.todos}>{barra.todos}</a>}
-        </div>
-        {valor && (
-          <p className="pn-barra-valor">
-            <strong>{valor}</strong>
-            {barra.tipo === "reserva" && barra.pagamento}
-          </p>
-        )}
-        {barra.tipo === "reserva" &&
-          (cancelando ? (
-            <Cancelar key={barra.id} id={barra.id} manter={passos.manter} {...comum} />
-          ) : (
-            <div className="pn-barra-acoes">
-              {barra.pode ? (
-                <a id="barra-cancelar" className="botao botao-perigo" {...passos.cancelar}>Cancelar reserva</a>
-              ) : (
-                <p className="pn-barra-estado">{barra.situacao}</p>
-              )}
-            </div>
-          ))}
-        {barra.tipo === "livres" && <Bloquear key={barra.quadraId} barra={barra} dia={dia} {...comum} />}
-        {barra.tipo === "bloqueio" && barra.pode && (
-          <Desbloquear key={barra.id} id={barra.id} volta={comum.volta} aoAgir={comum.aoAgir} />
-        )}
-        <a className="pn-fechar" aria-label="Fechar" {...passos.fechar}>
-          <IconeFechar />
-        </a>
+    <BarraDeBaixo ref={ref} tipo={tipo}>
+      <div id="barra-texto" className="pn-barra-texto" tabIndex={-1}>
+        <b>{cancelando ? barra.pergunta : barra.nome}</b>
+        <p>{barra.onde}</p>
+        {cancelando && <p>{barra.aviso}</p>}
+        {barra.tipo === "livres" && barra.todos && <a {...passos.todos}>{barra.todos}</a>}
       </div>
-    </section>
+      {valor && (
+        <p className="pn-barra-valor">
+          <strong>{valor}</strong>
+          {barra.tipo === "reserva" && barra.pagamento}
+        </p>
+      )}
+      {barra.tipo === "reserva" &&
+        (cancelando ? (
+          <Cancelar key={barra.id} id={barra.id} manter={passos.manter} {...comum} />
+        ) : (
+          <div className="pn-barra-acoes">
+            {barra.pode ? (
+              <a id="barra-cancelar" className="botao botao-perigo" {...passos.cancelar}>Cancelar reserva</a>
+            ) : (
+              <p className="pn-barra-estado">{barra.situacao}</p>
+            )}
+          </div>
+        ))}
+      {barra.tipo === "livres" && <Bloquear key={barra.quadraId} barra={barra} dia={dia} {...comum} />}
+      {barra.tipo === "bloqueio" && barra.pode && (
+        <Desbloquear key={barra.id} id={barra.id} volta={comum.volta} aoAgir={comum.aoAgir} />
+      )}
+      <a className="pn-fechar" aria-label="Fechar" {...passos.fechar}>
+        <IconeFechar />
+      </a>
+    </BarraDeBaixo>
   );
 }

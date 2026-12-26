@@ -9,7 +9,7 @@ import { poolCompartilhado } from "@/app/lib/pool";
 import { criarR2, lerConfigR2 } from "@/app/lib/r2";
 import { mensagemDoErro } from "@/app/painel/apresentacao";
 import { exigirSessao } from "@/app/painel/sessao-atual";
-import { resumoLote } from "./horarios-apresentacao";
+import { MSG_PRECO_INVALIDO, resumoLote } from "./horarios-apresentacao";
 
 // Server Actions são endpoints públicos: cada uma confere a sessão e usa só o
 // arenaId dela. O id do clipe que vem do formulário passa por apagarClipe, que
@@ -31,7 +31,7 @@ export async function apagarClipeAction(_estado: EstadoConfirmar, form: FormData
   if (!config) return { erro: "Armazenamento de vídeos não configurado. Não dá para apagar agora." };
   try {
     const ok = await apagarClipe(poolCompartilhado(), criarR2(config), sessao.arenaId, campo(form, "clipeId"));
-    if (!ok) return { erro: "Clipe não encontrado ou ainda em processamento." };
+    if (!ok) return { erro: "Lance não encontrado ou ainda em processamento." };
   } catch (e) {
     return { erro: mensagemDoErro(e, "apagar clipe") };
   }
@@ -44,30 +44,30 @@ export async function apagarClipeAction(_estado: EstadoConfirmar, form: FormData
 
 // ---------- Quadra: nome e esporte ----------
 
-export type EstadoQuadra = { erro: string | null; ok: boolean };
+// `escrito` só vem quando recusa: o formulário volta com o que a pessoa escreveu.
+export type EstadoQuadra = { erro: string | null; ok: boolean; escrito: { nome: string; esporte: string } | null };
 
 export async function salvarQuadraAction(_estado: EstadoQuadra, form: FormData): Promise<EstadoQuadra> {
   const sessao = await exigirSessao();
   const quadraId = campo(form, "quadraId");
+  const escrito = { nome: campo(form, "nome"), esporte: campo(form, "esporte") };
   try {
-    const r = await salvarNomeEsporteQuadra(
-      poolCompartilhado(), sessao.arenaId, quadraId, campo(form, "nome"), campo(form, "esporte"),
-    );
+    const r = await salvarNomeEsporteQuadra(poolCompartilhado(), sessao.arenaId, quadraId, escrito.nome, escrito.esporte);
     if (!r.ok) {
       const erro = {
         nome: "O nome deve ter de 1 a 60 caracteres.",
         esporte: "Esporte com no máximo 40 caracteres.",
         quadra: "Quadra não encontrada.",
       }[r.erro];
-      return { erro, ok: false };
+      return { erro, ok: false, escrito };
     }
   } catch (e) {
-    return { erro: mensagemDoErro(e, "salvar quadra"), ok: false };
+    return { erro: mensagemDoErro(e, "salvar quadra"), ok: false, escrito };
   }
   revalidatePath("/painel");
   revalidatePath("/painel/quadras");
   revalidatePath("/painel/quadras/[id]", "page");
-  return { erro: null, ok: true };
+  return { erro: null, ok: true, escrito: null };
 }
 
 // ---------- Horários ----------
@@ -99,13 +99,12 @@ async function rodar(
   }
 }
 
-const PRECO_INVALIDO = "Preço inválido. Use reais, por exemplo 80 ou 80,50.";
 const HORA_INVALIDA = "Hora inválida. Use o formato HH:MM.";
 
 export async function criarHorarioAction(estado: EstadoHorario, form: FormData): Promise<EstadoHorario> {
   return rodar(estado, "criar horário", async (arenaId) => {
     const preco = centavosDeTexto(campo(form, "preco"));
-    if (preco === null) return { erro: PRECO_INVALIDO };
+    if (preco === null) return { erro: MSG_PRECO_INVALIDO };
     const inicio = minutosDeTexto(campo(form, "inicio"));
     const fim = minutosDeTexto(campo(form, "fim"), true);
     if (inicio === null || fim === null) return { erro: HORA_INVALIDA };
@@ -119,7 +118,7 @@ export async function criarHorarioAction(estado: EstadoHorario, form: FormData):
 export async function criarFixosAction(estado: EstadoHorario, form: FormData): Promise<EstadoHorario> {
   return rodar(estado, "criar horários", async (arenaId) => {
     const preco = centavosDeTexto(campo(form, "preco"));
-    if (preco === null) return { erro: PRECO_INVALIDO };
+    if (preco === null) return { erro: MSG_PRECO_INVALIDO };
     const das = minutosDeTexto(campo(form, "das"));
     const ate = minutosDeTexto(campo(form, "ate"), true);
     if (das === null || ate === null) return { erro: HORA_INVALIDA };
@@ -136,7 +135,7 @@ export async function criarFixosAction(estado: EstadoHorario, form: FormData): P
 export async function editarHorarioAction(estado: EstadoHorario, form: FormData): Promise<EstadoHorario> {
   return rodar(estado, "editar horário", async (arenaId) => {
     const preco = centavosDeTexto(campo(form, "preco"));
-    if (preco === null) return { erro: PRECO_INVALIDO };
+    if (preco === null) return { erro: MSG_PRECO_INVALIDO };
     const inicio = minutosDeTexto(campo(form, "inicio"));
     const fim = minutosDeTexto(campo(form, "fim"), true);
     if (inicio === null || fim === null) return { erro: HORA_INVALIDA };

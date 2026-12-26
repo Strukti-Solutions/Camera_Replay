@@ -1,16 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { avisoReservas, contagemPorDia, precoParaCampo, resumoLote, rotuloDuracao, valorHora } from "@/app/painel/quadras/[id]/horarios-apresentacao";
-
-const h = (diaSemana: number) => ({ id: `h${Math.random()}`, diaSemana, inicio: 420, fim: 480, precoCentavos: 8000 });
-
-describe("contagemPorDia", () => {
-  test("conta por dia da semana, índice 0 = domingo", () => {
-    expect(contagemPorDia([h(1), h(1), h(0), h(6)])).toEqual([1, 2, 0, 0, 0, 0, 1]);
-  });
-  test("sem horários, sete zeros", () => {
-    expect(contagemPorDia([])).toEqual([0, 0, 0, 0, 0, 0, 0]);
-  });
-});
+import { avisoReservas, precoParaCampo, resumoLote, rotuloDuracao, valorHora } from "@/app/painel/quadras/[id]/horarios-apresentacao";
 
 describe("avisoReservas", () => {
   test("0 reservas, sem aviso", () => {
@@ -32,10 +21,11 @@ describe("resumoLote", () => {
     expect(resumoLote(1, 0)).toBe("1 horário criado.");
   });
   test("com pulados", () => {
-    expect(resumoLote(12, 3)).toBe("12 horários criados; 3 chocavam com os existentes e foram pulados.");
+    expect(resumoLote(12, 3)).toBe("12 horários criados; 3 batiam com outros que já existem.");
+    expect(resumoLote(1, 1)).toBe("1 horário criado; 1 batia com outro que já existe.");
   });
   test("nenhum criado", () => {
-    expect(resumoLote(0, 5)).toBe("Nenhum horário criado: todos chocavam com os existentes.");
+    expect(resumoLote(0, 5)).toBe("Nenhum horário criado: todos batiam com outros que já existem.");
   });
 });
 

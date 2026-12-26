@@ -27,6 +27,7 @@ export type ClipePainel = {
   motivo: string | null;
   duracao: number | null;
   url: string | null;
+  capa: string | null; // só junto com a url; lance antigo pode não ter a imagem no R2
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -302,17 +303,18 @@ export async function clipesDoPainel(
     [quadraId, arenaId, LIMITE_CLIPES],
   );
   return Promise.all(
-    rows.map(async (c) => ({
-      id: c.id,
-      recebidoEm: c.recebido_em,
-      status: c.status,
-      motivo: c.motivo,
-      duracao: c.duracao === null ? null : Number(c.duracao),
-      url:
-        (c.status === "pronto" || c.status === "parcial") && c.chave_r2
-          ? await r2.urlLeitura(c.chave_r2)
-          : null,
-    })),
+    rows.map(async (c) => {
+      const video = c.status === "pronto" || c.status === "parcial" ? c.chave_r2 : null;
+      return {
+        id: c.id,
+        recebidoEm: c.recebido_em,
+        status: c.status,
+        motivo: c.motivo,
+        duracao: c.duracao === null ? null : Number(c.duracao),
+        url: video ? await r2.urlLeitura(video) : null,
+        capa: video ? await r2.urlLeitura(chaveDaCapa(arenaId, c.id)) : null,
+      };
+    }),
   );
 }
 

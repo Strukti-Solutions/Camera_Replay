@@ -60,12 +60,6 @@ html:has(.pn-casca) {
   border-top: 0;
 }
 
-/* Cartões e lances lado a lado quando cabem, em vez de um por linha de ponta a ponta. */
-.pn-corpo .cartoes,
-.pn-corpo .lances {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-}
-
 /* Nome de quadra comprido e sem espaço não alarga a página. */
 .pn-corpo h3,
 .pn-corpo .confirmar-caixa > p {
@@ -415,7 +409,8 @@ html:has(.pn-casca) {
 
 /* ---------- Agenda: dia, quadra e busca ---------- */
 
-.pn-agenda {
+.pn-agenda,
+.pn-quadra {
   display: flex;
   flex-direction: column;
 }
@@ -437,7 +432,14 @@ html:has(.pn-casca) {
 .pn-regua ol,
 .pn-faixa,
 .pn-canceladas ul,
-.pn-achadas {
+.pn-previa ul,
+.pn-achadas,
+.pn-aparelhos,
+.pn-fotos,
+.pn-lances,
+.pn-semana-abas,
+.pn-semana-regua,
+.pn-semana-faixa {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1660,6 +1662,10 @@ a.pn-reserva:hover {
   font-weight: 600;
 }
 
+.pn-feito:empty {
+  display: none;
+}
+
 /* Com a barra aberta, o foco do teclado e a âncora param acima dela, em toda a página. A
    altura certa vem de agenda-viva.tsx; estas valem até lá e sem JavaScript. */
 .pn-tela {
@@ -1842,8 +1848,12 @@ a.pn-reserva:hover {
   width: var(--alvo);
   height: var(--alvo);
   margin-right: -0.75rem;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
+  background: none;
   color: var(--tinta);
+  cursor: pointer;
 }
 
 .pn-fechar:hover {
@@ -2091,6 +2101,1114 @@ a.pn-reserva:hover {
 
   .pn-planta-dados {
     font-size: 0.875rem;
+  }
+}
+
+/* ---------- Uma quadra: abertura ---------- */
+
+/* A câmera e o botão no poste, com o que cada um está fazendo ao lado. */
+.pn-aparelho {
+  position: absolute;
+  display: grid;
+  gap: 0.25rem;
+  color: var(--navy-200);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.pn-aparelho,
+.pn-aparelhos,
+.pn-ajuda {
+  text-shadow: 0 1px 6px var(--navy-950), 0 0 2px var(--navy-950);
+}
+
+/* 1,45rem é da ponta de cima da câmera, a posição que a cena dá, até o meio dela. */
+.pn-aparelho-camera {
+  left: calc(var(--poste) * 100%);
+  justify-items: end;
+  translate: calc(-100% - 8px) calc(1.45rem - 50%);
+  white-space: nowrap;
+}
+
+/* Na areia o poste fica perto da borda: o que não couber até ela desce para outra linha. */
+.pn-aparelho-botao {
+  right: calc(3rem + 18px);
+  translate: 18px -60%;
+}
+
+.pn-aparelho b,
+.pn-aparelhos b {
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pn-aparelho b svg,
+.pn-aparelhos b svg {
+  margin-right: 0.375rem;
+  vertical-align: -0.2em;
+}
+
+.pn-aparelho small,
+.pn-aparelhos small {
+  font-size: inherit;
+}
+
+.pn-sinal-no-ar svg {
+  color: var(--cyan-300);
+}
+
+.pn-sinal-parado b {
+  color: var(--perigo);
+}
+
+.pn-aparelhos {
+  display: none;
+  margin-top: 0.75rem;
+  color: var(--navy-200);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.pn-ajuda {
+  max-width: 25rem;
+  margin-top: 1.25rem;
+  color: #ffffff;
+  font-size: 0.9375rem;
+}
+
+.pn-ajuda-parada {
+  color: var(--perigo);
+}
+
+/* A cena fica à direita do conteúdo, do tamanho do poste inteiro, e some nas bordas. */
+@media (min-width: 56rem) {
+  .pn-abertura:has(.pn-cena-perto) {
+    min-height: 25.5rem;
+    padding-bottom: 8rem;
+  }
+
+  .pn-cena-perto {
+    max-width: var(--largura-larga);
+    margin-inline: auto;
+  }
+
+  .pn-cena-perto .pn-cena-arte {
+    top: 1rem;
+    right: -2rem;
+    left: auto;
+    width: 46.2rem;
+    transform: none;
+  }
+
+  .pn-cena-perto .pn-cena-arte img {
+    mask-image: linear-gradient(90deg, transparent 4%, #000 34% 90%, transparent), linear-gradient(#000 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* O nome também aqui para antes do poste. */
+  .pn-abertura:has(.pn-cena-perto) h1 {
+    max-width: calc(min(100vw, var(--largura-larga)) - 45.95rem + var(--poste) * 46.2rem - var(--gutter));
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .pn-abertura:has(.pn-cena-perto) {
+    padding-bottom: 2.125rem;
+  }
+
+  .pn-aparelho {
+    display: none;
+  }
+
+  .pn-aparelhos {
+    display: block;
+  }
+
+  .pn-ajuda {
+    margin-top: 0.75rem;
+  }
+}
+
+/* ---------- Uma quadra: horários e preços ---------- */
+
+.pn-secao-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.pn-secao-cabeca h2 {
+  font-size: 1.375rem;
+}
+
+.pn-secao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pn-semana-vazia {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  color: var(--tinta-suave);
+}
+
+.pn-semana {
+  margin-top: 0.5rem;
+}
+
+.pn-semana-nome {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pn-semana-nome small {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.pn-preco {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid var(--livre-borda);
+  border-radius: var(--raio-botao);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pn-preco:hover {
+  border-color: var(--link);
+  background: var(--realce);
+}
+
+.pn-preco[aria-pressed="true"] {
+  border-color: var(--primario);
+  background: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.pn-preco small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+/* Computador: um dia por linha, todos na mesma régua de horas. */
+@media (min-width: 56rem) {
+  .pn-semana-abas {
+    display: none;
+  }
+
+  .pn-semana-regua {
+    position: relative;
+    height: 1.5em;
+    margin-left: 8.5rem;
+    color: var(--tinta-suave);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pn-semana-regua li {
+    position: absolute;
+    left: var(--de);
+  }
+
+  .pn-semana-dia {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    border-top: 1px solid var(--borda);
+  }
+
+  .pn-semana-faixa {
+    position: relative;
+    height: 3.5rem;
+  }
+
+  .pn-semana-faixa > li {
+    position: absolute;
+    inset-block: 0.375rem;
+    left: var(--de);
+    width: calc(var(--tam) - 4px);
+  }
+
+  .pn-semana:not(.pn-semana-corrida) .pn-preco small {
+    display: none;
+  }
+
+  /* O vão entre um horário e outro também é toque. */
+  .pn-preco::after {
+    content: "";
+    position: absolute;
+    inset: -6px -3px;
+  }
+
+  /* Horário curto demais para a régua: a semana toda vira sequência, com a hora em cada um. */
+  .pn-semana-corrida .pn-semana-regua {
+    display: none;
+  }
+
+  .pn-semana-corrida .pn-semana-dia {
+    align-items: start;
+    padding-block: 0.625rem;
+  }
+
+  .pn-semana-corrida .pn-semana-faixa {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+    gap: 0.375rem;
+    height: auto;
+  }
+
+  .pn-semana-corrida .pn-semana-faixa > li {
+    position: static;
+    width: auto;
+    min-height: 3.375rem;
+  }
+}
+
+@media (min-width: 56rem) and (max-width: 68.99rem) {
+  .pn-semana-regua {
+    margin-left: 6.5rem;
+  }
+
+  .pn-semana-dia {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .pn-semana:not(.pn-semana-corrida) .pn-preco {
+    font-size: 0.75rem;
+  }
+}
+
+/* Celular e tablet em pé: os dias em abas, e só o escolhido, com a hora em cada preço. */
+@media (max-width: 55.99rem) {
+  .pn-secao-acoes {
+    width: 100%;
+  }
+
+  .pn-secao-acoes .botao {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+
+  .pn-semana-abas {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-top: 0.875rem;
+  }
+
+  .pn-semana-abas a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 3.25rem;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--tinta);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  /* O vão entre duas abas também é toque: 44 px de largura com sete lado a lado. */
+  .pn-semana-abas a::after {
+    content: "";
+    position: absolute;
+    inset: 0 -3px;
+  }
+
+  .pn-semana-abas small {
+    color: var(--tinta-suave);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pn-semana-abas [aria-current] {
+    border-color: var(--primario);
+    background: var(--primario);
+    color: var(--sobre-primario);
+  }
+
+  .pn-semana-abas [aria-current] small {
+    color: inherit;
+  }
+
+  .pn-semana-regua,
+  .pn-semana-dia {
+    display: none;
+  }
+
+  .pn-semana-aberto {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+  }
+
+  /* Pelo menos três por linha, em qualquer celular. */
+  .pn-semana-faixa {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(6rem, (100% - 0.8rem) / 3), 1fr));
+    gap: 0.375rem;
+  }
+
+  .pn-semana-faixa > li {
+    min-height: 3.375rem;
+  }
+}
+
+/* As sete abas com 44 px de toque até em 320 px. */
+@media (max-width: 22.49rem) {
+  .pn-semana-abas {
+    margin-inline: -0.5rem;
+  }
+}
+
+/* ---------- Uma quadra: a barra do horário ---------- */
+
+/* Três campos curtos e dois botões. */
+.pn-barra-horario {
+  flex: 2 1 38.5rem;
+}
+
+.pn-barra-horario .campo {
+  flex: 0 1 8rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Sem largura para tudo numa linha, os campos descem e o fechar fica ao lado do texto. */
+@media (max-width: 68.99rem) {
+  .pn-barra-horario {
+    order: 2;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .pn-barra-miolo:has(.pn-barra-horario) .pn-fechar {
+    order: 1;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .pn-barra-horario .campo {
+    flex: 1 1 5rem;
+  }
+}
+
+/* Três campos na mesma linha até em 320 px: sai o relógio, e o toque no campo abre a hora. */
+@media (max-width: 24.36rem) {
+  .pn-barra-horario .campo input,
+  .pn-trio .campo input {
+    padding-inline: 0.5rem;
+  }
+
+  .pn-barra-horario .campo ::-webkit-calendar-picker-indicator,
+  .pn-trio .campo ::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+/* ---------- Painel lateral ---------- */
+
+/* Por cima do topo fixo e do menu de baixo (300). */
+.pn-sombra {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(8 18 29 / 0.6);
+}
+
+.pn-lateral {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+  width: min(28rem, 100%);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.5rem 2rem;
+  background: var(--superficie);
+  color: var(--tinta);
+}
+
+.pn-lateral:focus {
+  outline: none;
+}
+
+.pn-lateral-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pn-lateral-cabeca h2 {
+  font-size: 1.375rem;
+}
+
+.pn-lateral-form {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.pn-lateral-form .campo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pn-lateral-form [aria-invalid] {
+  border-color: var(--perigo);
+}
+
+.pn-lateral-form .botao-cheio:disabled {
+  cursor: not-allowed;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-lateral {
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pn-lateral {
+    animation: pn-lateral-entra 180ms ease-out;
+  }
+}
+
+@keyframes pn-lateral-entra {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+
+/* ---------- Uma quadra: novo horário e copiar um dia ---------- */
+
+.pn-guias {
+  display: flex;
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-botao);
+}
+
+.pn-guias button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--raio-botao) - 1px);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pn-guias button:hover {
+  background: var(--realce);
+}
+
+.pn-guias [aria-selected="true"],
+.pn-guias [aria-selected="true"]:hover {
+  background: var(--primario);
+  color: var(--sobre-primario);
+}
+
+.pn-par,
+.pn-trio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.pn-trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pn-previa ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.pn-previa li {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--livre-borda);
+  border-radius: var(--raio-campo);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-previa .pn-bate {
+  border-color: var(--perigo);
+  color: var(--perigo);
+  text-decoration: line-through;
+}
+
+.pn-dica {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.pn-previa ul + .pn-dica:not(:empty) {
+  margin-top: 0.875rem;
+}
+
+/* A linha inteira é o alvo do toque. */
+.pn-escolha-dias {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pn-escolha-dias legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.pn-escolha-dias label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--alvo);
+  cursor: pointer;
+}
+
+.pn-escolha-dias input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--primario);
+}
+
+/* "Segunda-feira" numa linha só até em 320 px. */
+@media (max-width: 22.49rem) {
+  .pn-escolha-dias label {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Uma quadra: fotos, nome e esporte ---------- */
+
+.pn-secao {
+  margin-top: 2.75rem;
+}
+
+.pn-secao h2 {
+  font-size: 1.375rem;
+}
+
+.pn-secao-cabeca + .pn-dica {
+  margin-top: 0.75rem;
+}
+
+.pn-duas {
+  display: grid;
+  gap: 0 3rem;
+}
+
+.pn-conta {
+  color: var(--tinta-suave);
+}
+
+.pn-fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.pn-fotos li {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+
+.pn-foto,
+.pn-foto-nova {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--realce);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pn-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pn-foto small {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: var(--navy-950);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pn-foto[aria-pressed="true"] {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Marcada e em foco: o anel do foco fica por fora do da marca. */
+.pn-foto[aria-pressed="true"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--fundo), 0 0 0 5px var(--link);
+  outline-color: var(--foco);
+  outline-offset: 7px;
+}
+
+.pn-foto-nova {
+  display: grid;
+  place-content: center;
+  border: 1px dashed var(--borda-campo);
+  background: none;
+  color: var(--link);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pn-foto-nova:hover {
+  background: var(--realce);
+}
+
+.pn-foto-nova:has(:disabled) {
+  cursor: progress;
+}
+
+/* O campo de arquivo fica escondido dentro do quadro; o foco aparece no quadro. */
+.pn-foto-nova input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.pn-foto-nova:has(:focus-visible) {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.pn-fotos ~ .pn-dica:not(:empty),
+.pn-fotos ~ .erro-form {
+  margin-top: 0.75rem;
+}
+
+.pn-fotos ~ .pn-dica + .pn-dica {
+  margin-top: 0.25rem;
+}
+
+.pn-foto-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.pn-foto-acoes b {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.pn-foto-acoes .erro-form {
+  flex-basis: 100%;
+}
+
+.pn-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pn-ficha + .erro-form {
+  margin-top: 0.75rem;
+}
+
+.pn-ficha-salvar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.pn-ficha-salvar .pn-feito {
+  margin-top: 0;
+}
+
+@media (min-width: 56rem) {
+  .pn-duas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .pn-secao {
+    margin-top: 2.25rem;
+  }
+
+  .pn-fotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pn-foto-acoes .botao {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ---------- Uma quadra: lances gravados e equipamento ---------- */
+
+.pn-lances {
+  margin-top: 1rem;
+  border-top: 1px solid var(--borda);
+}
+
+.pn-lance {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.pn-lance small {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.pn-lance b {
+  font-weight: 600;
+}
+
+.pn-lance-capa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--capa-vazia);
+  color: #ffffff;
+}
+
+.pn-lance-capa img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Só aparece na imagem que não carregou: tapa o ícone de quebrada até a lista tirar a imagem. */
+.pn-lance-capa img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--capa-vazia);
+}
+
+/* A sombra segura o ícone branco numa capa clara, de dia. */
+.pn-lance-capa svg {
+  position: relative;
+  filter: drop-shadow(0 0 2px var(--navy-950));
+}
+
+.pn-lance-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: var(--video);
+}
+
+.pn-lance-texto {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.pn-lance-texto > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.625rem;
+}
+
+.pn-lance .pn-lance-situacao,
+.pn-lance .pn-lance-falhou {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.pn-lance .pn-lance-falhou {
+  color: var(--perigo);
+}
+
+.pn-lance-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.pn-lance-acoes:has(.pn-confirmar[open]) {
+  display: block;
+  grid-column: 2 / -1;
+}
+
+/* Em porcentagem, e não em fr: o vídeo não muda de tamanho quando a pergunta aparece. */
+.pn-lance-aberto {
+  grid-template-columns: 48% minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.pn-lance .pn-confirmar small {
+  display: block;
+}
+
+@media (min-width: 56rem) {
+  .pn-lance .pn-confirmar form {
+    align-items: center;
+  }
+
+  .pn-lance .pn-confirmar form p {
+    flex: 1 1 0;
+  }
+
+  .pn-lance .pn-confirmar form .erro-form {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+.pn-equipamento {
+  margin-top: 2.75rem;
+  border-block: 1px solid var(--borda);
+}
+
+.pn-equipamento summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pn-equipamento summary::-webkit-details-marker {
+  display: none;
+}
+
+.pn-equipamento summary svg {
+  flex: none;
+  transform: rotate(90deg);
+}
+
+.pn-equipamento[open] summary svg {
+  transform: rotate(-90deg);
+}
+
+.pn-equipamento h2 {
+  font-size: 1.125rem;
+}
+
+.pn-equipamento-partes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem 3rem;
+  padding-block: 0.5rem 1.5rem;
+}
+
+.pn-equipamento-partes h3 {
+  font-size: 1rem;
+}
+
+.pn-equipamento-partes dl {
+  margin: 0.5rem 0 0;
+}
+
+.pn-equipamento-partes dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+}
+
+.pn-equipamento-partes :is(dt, p) {
+  color: var(--tinta-suave);
+}
+
+.pn-equipamento-partes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-lance {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+  }
+
+  .pn-lance .botao {
+    padding-inline: 0.75rem;
+  }
+
+  .pn-lance-aberto {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.625rem 1rem;
+  }
+
+  /* O vídeo aberto ocupa a linha de cima inteira: não há capa ao lado da pergunta. */
+  .pn-lance-video,
+  .pn-lance-aberto .pn-lance-acoes:has(.pn-confirmar[open]) {
+    grid-column: 1 / -1;
+  }
+
+  .pn-equipamento {
+    margin-top: 2.25rem;
+  }
+}
+
+/* ---------- Pergunta antes do que não dá para desfazer ---------- */
+
+.pn-confirmar summary {
+  width: fit-content;
+  list-style: none;
+}
+
+.pn-confirmar summary::-webkit-details-marker {
+  display: none;
+}
+
+.pn-confirmar form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pn-confirmar form p {
+  flex-basis: 100%;
+}
+
+.pn-foto-acoes .pn-confirmar[open] {
+  flex-basis: 100%;
+}
+
+/* O erro de mudar a ordem não fica embaixo da pergunta de apagar. */
+.pn-foto-acoes .pn-confirmar[open] ~ .erro-form {
+  display: none;
+}
+
+/* A pergunta entra no lugar do botão. Só onde "Manter" funciona: sem JavaScript, e em navegador
+   antigo, quem fecha é o próprio botão. */
+.pn-manter {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .pn-confirmar[open] > summary {
+    display: none;
+  }
+
+  .pn-manter {
+    display: inline-flex;
+  }
+
+  /* No lance, ela entra também no lugar do texto. */
+  .pn-lance:has(.pn-confirmar[open]) .pn-lance-texto,
+  .pn-lance-acoes:has(.pn-confirmar[open]) > .botao {
+    display: none;
+  }
+}
+
+/* Sem JavaScript: as ações embaixo de cada foto, e o campo de arquivo à vista, com o nome do
+   que foi escolhido. */
+@media (scripting: none) {
+  .pn-so-js {
+    display: none;
+  }
+
+  .pn-foto {
+    cursor: default;
+  }
+
+  .pn-fotos noscript {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .pn-fotos .botao {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
+
+  .pn-foto-nova {
+    gap: 0.5rem;
+    margin-bottom: 0.375rem;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+
+  .pn-foto-nova input {
+    position: static;
+    width: 100%;
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@media (scripting: none) and (max-width: 55.99rem) {
+  .pn-fotos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
