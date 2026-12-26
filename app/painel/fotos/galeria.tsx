@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MSG_TENTE_DE_NOVO } from "../agenda/mensagens";
 import { jeitoDeRolar } from "../barra-de-baixo";
 import { comRede } from "../com-rede";
@@ -27,12 +27,11 @@ async function mudarOrdem(_estado: Resposta, dados: FormData): Promise<Resposta>
 
 type Foto = { id: string; indice: number; total: number; apagar: ReactNode };
 
-// A faixa da foto tocada.
-function AcoesDaFoto({ id, indice, total, apagar, peloTeclado }: Foto & { peloTeclado: boolean }) {
+// A faixa da foto tocada. `pedida` é o botão de ordem que ainda espera resposta.
+function AcoesDaFoto({ id, indice, total, apagar, peloTeclado, pedida }: Foto & { peloTeclado: boolean; pedida: RefObject<string> }) {
   const [estado, mudar, mudando] = useActionState(comRede(mudarOrdem, semRede), SEM_ERRO);
   const pode = acoesDaFoto(indice, total);
   const faixa = useRef<HTMLDivElement>(null);
-  const pedida = useRef("");
 
   useEffect(() => {
     faixa.current?.scrollIntoView({ block: "nearest", behavior: jeitoDeRolar() });
@@ -40,10 +39,11 @@ function AcoesDaFoto({ id, indice, total, apagar, peloTeclado }: Foto & { peloTe
   }, [peloTeclado]);
   // O botão estava desligado, ou sumiu porque a foto chegou na ponta.
   useEffect(() => {
-    if (estado === SEM_ERRO || !focoPerdido()) return;
+    if (estado === SEM_ERRO) return;
     const botao = faixa.current?.querySelector<HTMLElement>(`[name="${pedida.current}"]`);
-    (botao ?? faixa.current)?.focus({ preventScroll: true });
-  }, [estado, indice]);
+    pedida.current = "";
+    if (focoPerdido()) (botao ?? faixa.current)?.focus({ preventScroll: true });
+  }, [estado, indice, pedida]);
 
   function pedir(nome: string, direcao: string | null) {
     pedida.current = nome;
@@ -116,6 +116,8 @@ export function GaleriaDoDono({
 
   const lista = useRef<HTMLUListElement>(null);
   const lugar = useRef(0); // onde estava a foto escolhida
+  const pedida = useRef("");
+  const [sumiu, setSumiu] = useState(false); // a foto escolhida já tinha sido apagada em outro lugar
   const enviava = useRef(false);
   const focarNaLista = (i: number) => {
     const botoes = lista.current?.querySelectorAll<HTMLElement>("button.pn-foto") ?? [];
@@ -125,8 +127,11 @@ export function GaleriaDoDono({
   useEffect(() => {
     if (indice !== -1) lugar.current = indice;
     else if (escolhida) {
-      // Foi apagada: a faixa saiu, e o foco vai para a foto que ficou no lugar dela.
+      // Foi apagada: a faixa saiu, e o foco vai para a foto que ficou no lugar dela. Se o pedido
+      // era outro, quem apagou não foi esta tela, e ela diz isso.
       setEscolhida(null);
+      setSumiu(pedida.current !== "");
+      pedida.current = "";
       if (focoPerdido()) focarNaLista(lugar.current);
     }
   });
@@ -172,6 +177,8 @@ export function GaleriaDoDono({
               aria-pressed={i === indice}
               onClick={(e) => {
                 setVisto(resultado);
+                setSumiu(false);
+                pedida.current = "";
                 setEscolhida(i === indice ? null : { id: f.id, peloTeclado: e.detail === 0 });
               }}
             >
@@ -189,7 +196,9 @@ export function GaleriaDoDono({
               onSubmit={(e) => {
                 e.preventDefault();
                 const arquivos = [...(campo.current?.files ?? [])];
-                if (arquivos.length > 0 && !enviando) void enviarEscolhidas(arquivos);
+                if (arquivos.length === 0 || enviando) return;
+                setSumiu(false);
+                void enviarEscolhidas(arquivos);
               }}
             >
               <input type="hidden" name="quadraId" value={quadraId ?? ""} />
@@ -219,9 +228,9 @@ export function GaleriaDoDono({
         {textoDoEnvio(progresso, aviso)}
       </p>
       <p className="erro-form" role="alert">
-        {!enviando && erroDoEnvio(aviso)}
+        {sumiu ? "A foto já tinha sido apagada." : !enviando && erroDoEnvio(aviso)}
       </p>
-      {escolhida && indice !== -1 && <AcoesDaFoto key={escolhida.id} {...daFoto(indice)} peloTeclado={escolhida.peloTeclado} />}
+      {escolhida && indice !== -1 && <AcoesDaFoto key={escolhida.id} {...daFoto(indice)} peloTeclado={escolhida.peloTeclado} pedida={pedida} />}
       {indice === -1 && fotos.length > 0 && (
         <p className="pn-dica">
           A capa é a foto que o jogador vê primeiro.

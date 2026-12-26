@@ -8,6 +8,7 @@ import { IconeCalendario, IconeLupa, IconeSeta } from "../icones";
 import { comMaiuscula, mesEmTexto, plural } from "../textos";
 import { Toque } from "../toque";
 import { calendarioDoDono, diasDaFaixa, mesVizinho, NOME_CURTO, type DiaDoDono } from "./dias";
+import { Faixa } from "./faixa";
 import { NOME_PERIODO, type PeriodoAgenda, type PeriodoDoDia } from "./quadro";
 import type { LinksDaAgenda, PedidoAgenda } from "./url";
 
@@ -31,7 +32,7 @@ type Contagens = Map<string, number>;
 function DezDias({ dia, links, agora, porDia }: { dia: string; links: LinksDaAgenda; agora: Date; porDia: Contagens }) {
   return (
     <nav aria-label="Dia">
-      <ol className="pn-dias">
+      <Faixa como="ol" className="pn-dias">
         {diasDaFaixa(agora, porDia, dia).map((d) => (
           <li key={d.dia}>
             <Ir href={links.dia(d.dia)} atual={d.escolhido} rotulo={`${d.nome}, ${d.numero}: ${d.conta}`}>
@@ -47,7 +48,7 @@ function DezDias({ dia, links, agora, porDia }: { dia: string; links: LinksDaAge
             Mês
           </Ir>
         </li>
-      </ol>
+      </Faixa>
     </nav>
   );
 }
@@ -167,7 +168,7 @@ export function FiltrosDaAgenda({
       <div className="pn-filtros">
         {variasQuadras && (
           <nav aria-label="Quadra">
-            <ul className="pn-chips">
+            <Faixa como="ul" className="pn-chips">
               <li>
                 <Ir href={links.quadra(null)} atual={quadra === null}>
                   Todas as quadras
@@ -190,7 +191,7 @@ export function FiltrosDaAgenda({
                   <IconeLupa />
                 </a>
               </li>
-            </ul>
+            </Faixa>
           </nav>
         )}
         <BuscaPorJogador pedido={pedido} hoje={hojeLocal(agora)} aberta={pedido.busca !== null || !variasQuadras} />

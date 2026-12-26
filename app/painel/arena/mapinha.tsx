@@ -8,7 +8,7 @@ const TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATRIBUICAO = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 // Mapinha do painel: mostra onde a arena aparece para os jogadores. É extra:
-// sem JavaScript fica só o texto, e o resto da tela funciona.
+// sem JavaScript ele não aparece, e o resto da tela funciona.
 export function MapinhaArena({ latitude, longitude, nome }: { latitude: number; longitude: number; nome: string }) {
   const area = useRef<HTMLDivElement>(null);
 
@@ -20,7 +20,12 @@ export function MapinhaArena({ latitude, longitude, nome }: { latitude: number; 
     import("leaflet").then((mod) => {
       if (cancelado) return;
       const L = (mod as unknown as { default?: typeof mod }).default ?? mod;
-      const m = L.map(div, { scrollWheelZoom: false }).setView([latitude, longitude], 16);
+      const m = L.map(div, {
+        scrollWheelZoom: false,
+        dragging: !L.Browser.mobile, // no celular um dedo rola a página; dois aproximam o mapa
+        zoomControl: false,
+      }).setView([latitude, longitude], 16);
+      L.control.zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(m);
       L.tileLayer(TILES, {
         attribution: ATRIBUICAO,
         maxZoom: 19,
@@ -29,13 +34,21 @@ export function MapinhaArena({ latitude, longitude, nome }: { latitude: number; 
       }).addTo(m);
       // Pino sem texto, montado com DOM: nada de dado vira HTML.
       const pino = document.createElement("span");
-      pino.className = "mapa-pino mapa-pino-vazio";
+      pino.className = "pn-mapa-pino";
       L.marker([latitude, longitude], {
         icon: L.divIcon({ html: pino, className: "mapa-pino-caixa", iconSize: [0, 0] }),
         title: nome,
         keyboard: false,
       }).addTo(m);
-      mapa = m;
+      // No computador o mapa tem a altura do formulário, que muda com a resposta de salvar.
+      const altura = new ResizeObserver(() => m.invalidateSize());
+      altura.observe(div);
+      mapa = {
+        remove() {
+          altura.disconnect();
+          m.remove();
+        },
+      };
     });
     return () => {
       cancelado = true;
@@ -43,5 +56,5 @@ export function MapinhaArena({ latitude, longitude, nome }: { latitude: number; 
     };
   }, [latitude, longitude, nome]);
 
-  return <div ref={area} className="ar-mapinha" aria-label={`Mapa com a localização de ${nome}`} />;
+  return <div ref={area} className="pn-mapa-area" role="group" aria-label={`Mapa com a localização de ${nome}`} />;
 }

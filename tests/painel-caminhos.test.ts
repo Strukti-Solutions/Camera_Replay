@@ -17,7 +17,7 @@ test.each(["app/painel/quadras/[id]/actions.ts", "app/painel/fotos/actions.ts", 
 test("salvar a arena recarrega o painel inteiro: os campos e o nome no topo mostram o que foi salvo", () => {
   expect(readFileSync("app/painel/arena/actions.ts", "utf8")).toContain('revalidatePath("/painel", "layout")');
   // O React só lê o defaultValue de um <select> na montagem: sem a key, a UF volta para a antiga.
-  expect(readFileSync("app/painel/arena/formulario.tsx", "utf8")).toMatch(/<select[^>]* key=\{e\?\.uf \?\? ""\}/);
+  expect(readFileSync("app/painel/arena/formulario.tsx", "utf8")).toMatch(/<select[^>]* key=\{campos\.uf\}/);
 });
 
 // A Agenda virou a tela de abertura: é o que a arena nova vê primeiro.
@@ -28,6 +28,10 @@ test("a Agenda, sem quadra, diz quem cadastra", () => {
 
 test("o QR fica na Arena, e todo o resto da tela fica fora do papel", () => {
   expect(readFileSync("app/painel/quadras/page.tsx", "utf8")).not.toMatch(/Qr/);
-  const arena = readFileSync("app/painel/arena/page.tsx", "utf8").replace(/\s+/g, " ");
-  expect(arena).toMatch(/pn-corpo"> <div className="nao-imprimir">.* <\/div> <QrDaArena [^>]*\/> (\{\/\*[^*]*\*\/\} )?<form action=\{sairAction\} className="pn-sair nao-imprimir">((?!<\/form>).)*<\/form> <\/div> <\/main>/);
+  const ler = (arquivo: string) => readFileSync(`app/painel/arena/${arquivo}`, "utf8").replace(/\s+/g, " ");
+  // Os dados, a folha ao lado das fotos e o "Sair": só a folha não tem nao-imprimir.
+  expect(ler("page.tsx")).toMatch(/pn-corpo"> <section className="[^"]*nao-imprimir"[^>]*>((?!<\/section>).)*<\/section> <div className="pn-duas"> <QrDaArena [^>]*\/> <div className="nao-imprimir"> <GaleriaDoDono [^>]*\/> <\/div> <\/div> (\{\/\*[^*]*\*\/\} )?<form action=\{sairAction\} className="pn-sair nao-imprimir">((?!<\/form>).)*<\/form> <\/div> <\/main>/);
+  // E, em volta da folha, o título, as duas frases e o botão.
+  expect(ler("qr.tsx")).toMatch(/<h2 [^>]*className="nao-imprimir"/);
+  expect(ler("qr.tsx")).toMatch(/<div className="pn-qr"> <div className="[^"]*nao-imprimir">((?!<\/div>).)*<ImprimirQr \/> <\/div> <div className="folha-qr">/);
 });

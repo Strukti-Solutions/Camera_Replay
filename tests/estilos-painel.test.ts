@@ -28,11 +28,12 @@ test("painel.css não alcança nenhuma outra tela: todo seletor passa por uma cl
 const regra = (seletor: string) =>
   [...CSS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter(([, s]) => s.split(",").some((x) => x.replace(/\s+/g, " ").trim() === seletor)).map(([, , r]) => r.replace(/\s+/g, " ").trim()).join(" ");
 
-test("nome de quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
-  for (const s of [".pn-corpo h3", ".pn-corpo .confirmar-caixa > p", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte"])
+test("nome de arena, quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
+  for (const s of [".pn-corpo h3", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte", ".pn-qr .folha-quadra"])
     expect(regra(s), s).toContain("overflow-wrap: anywhere");
-  // Só a pergunta: na caixa inteira, o texto dos botões sai partido ("Bloque / ar").
-  expect(regra(".pn-corpo .confirmar-caixa")).not.toContain("overflow-wrap");
+  // O da folha do QR quebra também no papel: a regra não pode ser só da tela.
+  const semTela = CSS.replace(/@media screen \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "");
+  expect(semTela).toMatch(/\.pn-qr \.folha-quadra \{\s*overflow-wrap: anywhere;/);
 });
 
 // A faixa de cima não vai para o papel; subindo como na tela, o painel começaria fora da folha.
@@ -57,7 +58,16 @@ test("numa tela que cabe inteira, o topo continua transparente sobre a cena", ()
 test("com a barra aberta, o foco do teclado para acima dela em toda a página, pela altura que a tela mede", () => {
   expect(CSS).toMatch(/\.pn-tela:has\(\.pn-barra\) :is\([^)]*\):not\(\.pn-barra \*\) \{\s*scroll-margin-bottom: calc\(var\(--barra-altura\) \+/);
   expect(TELAS).toContain('setProperty("--barra-altura"');
+  const naRegra = /\.pn-tela:has\(\.pn-barra\) :is\(([^)]*)\)/.exec(CSS)?.[1].split(", ");
+  const usadas = ["button", "input", "select", "textarea", "summary"].filter((t) => new RegExp(`<${t}\\b`).test(TELAS));
+  expect(naRegra).toEqual(expect.arrayContaining(["a", ...usadas]));
   expect(CSS).toMatch(/\.pn-tela:has\(\.pn-barra\) \.pn-bloco \{\s*scroll-margin-top: clamp\([^;]*var\(--barra-altura\)/); // sobe menos quando falta altura
+});
+
+test("o contorno do foco aparece mesmo num título que corta o texto e num bloco que já tem anel", () => {
+  expect(regra(".pn-quem h3")).toContain("overflow: hidden");
+  expect(regra(".pn-quem .pn-nome:focus-visible::after")).toContain("outline: 3px solid var(--foco)");
+  expect(regra(".pn-escolhido .pn-bloco:focus-visible")).toContain("outline-offset: 7px");
 });
 
 test("botão cheio continua cheio com o ponteiro em cima: .botao:hover trocaria só o fundo, e o texto sumiria", () => {
