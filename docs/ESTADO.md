@@ -26,7 +26,7 @@ Fase 4 em diante: ver o spec de reservas públicas. Mais abaixo, o histórico de
 No ar desde 23/10: migração 0014 aplicada em produção, `main` 7cd5d76.
 - Migração 0014: endereço e coordenadas da arena, taxa da Strukti por arena (padrão 5%, decisão do dono em 23/10), esporte da quadra e tabela de preços.
 - Strukti (super admin) em `/admin/arenas/<id>`: cria e renomeia quadras, cadastra câmeras e credenciais, cria e revoga botões, define a taxa (0 a 30%).
-- Dono no painel: não cria mais quadras, câmeras nem botões. Em `/painel/arena` ajusta nome e endereço (geocodificado; se não achar, salva sem coordenadas e avisa). Na página da quadra define nome, esporte e tabela de preços por dia da semana e faixas de hora cheia (sobreposição rejeitada, faixas adjacentes aceitas).
+- Dono no painel: não cria mais quadras, câmeras nem botões. O painel, refeito em dezembro de 2026 (spec `docs/superpowers/specs/2026-12-24-painel-dono-design.md`), tem três telas: Agenda (`/painel`), Quadras (`/painel/quadras`) e Arena (`/painel/arena`). Em Arena ele ajusta nome e endereço, com o mapa ao lado (geocodificado; se não achar, salva sem coordenadas e avisa), imprime o QR e cuida das fotos. Na página da quadra (`/painel/quadras/<id>`) define nome, esporte, fotos e os horários à venda de cada dia da semana, com início, duração e preço (sobreposição rejeitada, seguidos aceitos), e vê os lances gravados e o equipamento.
 - Nominatim (OpenStreetMap): política de uso de 1 requisição por segundo e User-Agent identificado. Só salvar um endereço chama o serviço; nenhuma outra tela consulta.
 
 ## Fase 3 feita e NO AR (busca com mapa)
@@ -47,7 +47,7 @@ Reserva pelo site **sem pagamento online** (emenda no spec de 23/10, decisão do
 - Página da arena: horários ocupados somem; "Reservar" abre `/reservar?quadra=&dia=&inicio=&horas=` com o resumo. Sem login, vai a `/entrar` e volta ao resumo. Na página da arena, duração que não cabe é reduzida com o aviso "Duração reduzida para N h."; no resumo, duração além do que cabe é recusada.
 - Limite provisório: 2 reservas futuras por arena e 5 no total por jogador (o dono pode mudar).
 - `/minhas-reservas`: próximas e histórico, lances da reserva, cancelamento grátis até 24 h antes. Cancelada pela arena mostra o motivo.
-- Painel do dono, aba "Reservas" (`/painel/reservas`): agenda dos próximos 14 dias por dia, filtro por quadra, cancelar reserva (motivo opcional, até 120 caracteres), bloquear horário (motivo de 1 a 60) e remover bloqueio, histórico dos últimos 30 dias.
+- Painel do dono, tela Agenda (`/painel`; os links antigos de `/painel/reservas?dia=…` levam ao mesmo dia): quadro do dia com as quadras lado a lado, por Agora, Manhã, Tarde e Noite; 10 dias à vista e "Ver o mês" (do começo de três meses atrás até 30 dias à frente); filtro por quadra e busca por jogador; cancelar reserva (motivo opcional, até 120 caracteres), bloquear um horário ou vários (motivo de 1 a 60) e desbloquear.
 - Apagar a conta com reservas futuras é recusado: "Cancele suas reservas futuras antes de apagar a conta."
 - O admin vê, na confirmação de suspender, quantas reservas futuras confirmadas a arena tem.
 
