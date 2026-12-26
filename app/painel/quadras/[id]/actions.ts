@@ -31,7 +31,7 @@ export async function apagarClipeAction(_estado: EstadoConfirmar, form: FormData
   if (!config) return { erro: "Armazenamento de vídeos não configurado. Não dá para apagar agora." };
   try {
     const ok = await apagarClipe(poolCompartilhado(), criarR2(config), sessao.arenaId, campo(form, "clipeId"));
-    if (!ok) return { erro: "Clipe não encontrado ou ainda em processamento." };
+    if (!ok) return { erro: "Lance não encontrado ou ainda em processamento." };
   } catch (e) {
     return { erro: mensagemDoErro(e, "apagar clipe") };
   }

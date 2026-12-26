@@ -28,10 +28,6 @@ test("painel.css não alcança nenhuma outra tela: todo seletor passa por uma cl
 const regra = (seletor: string) =>
   [...CSS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter(([, s]) => s.split(",").some((x) => x.replace(/\s+/g, " ").trim() === seletor)).map(([, , r]) => r.replace(/\s+/g, " ").trim()).join(" ");
 
-test("na página larga, cartões e lances ficam lado a lado", () => {
-  for (const lista of [".cartoes", ".lances"]) expect(regra(`.pn-corpo ${lista}`)).toContain("grid-template-columns: repeat(auto-fill");
-});
-
 test("nome de quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
   for (const s of [".pn-corpo h3", ".pn-corpo .confirmar-caixa > p", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte"])
     expect(regra(s), s).toContain("overflow-wrap: anywhere");

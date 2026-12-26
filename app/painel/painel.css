@@ -60,12 +60,6 @@ html:has(.pn-casca) {
   border-top: 0;
 }
 
-/* Cartões e lances lado a lado quando cabem, em vez de um por linha de ponta a ponta. */
-.pn-corpo .cartoes,
-.pn-corpo .lances {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-}
-
 /* Nome de quadra comprido e sem espaço não alarga a página. */
 .pn-corpo h3,
 .pn-corpo .confirmar-caixa > p {
@@ -442,6 +436,7 @@ html:has(.pn-casca) {
 .pn-achadas,
 .pn-aparelhos,
 .pn-fotos,
+.pn-lances,
 .pn-semana-abas,
 .pn-semana-regua,
 .pn-semana-faixa {
@@ -2735,6 +2730,10 @@ a.pn-reserva:hover {
   font-size: 1.375rem;
 }
 
+.pn-secao-cabeca + .pn-dica {
+  margin-top: 0.75rem;
+}
+
 .pn-duas {
   display: grid;
   gap: 0 3rem;
@@ -2906,6 +2905,219 @@ a.pn-reserva:hover {
   }
 }
 
+/* ---------- Uma quadra: lances gravados e equipamento ---------- */
+
+.pn-lances {
+  margin-top: 1rem;
+  border-top: 1px solid var(--borda);
+}
+
+.pn-lance {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.pn-lance small {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.pn-lance b {
+  font-weight: 600;
+}
+
+.pn-lance-capa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--capa-vazia);
+  color: #ffffff;
+}
+
+.pn-lance-capa img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Só aparece na imagem que não carregou: tapa o ícone de quebrada até a lista tirar a imagem. */
+.pn-lance-capa img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--capa-vazia);
+}
+
+/* A sombra segura o ícone branco numa capa clara, de dia. */
+.pn-lance-capa svg {
+  position: relative;
+  filter: drop-shadow(0 0 2px var(--navy-950));
+}
+
+.pn-lance-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: var(--video);
+}
+
+.pn-lance-texto {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.pn-lance-texto > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.625rem;
+}
+
+.pn-lance .pn-lance-situacao,
+.pn-lance .pn-lance-falhou {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.pn-lance .pn-lance-falhou {
+  color: var(--perigo);
+}
+
+.pn-lance-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.pn-lance-acoes:has(.pn-confirmar[open]) {
+  display: block;
+  grid-column: 2 / -1;
+}
+
+/* Em porcentagem, e não em fr: o vídeo não muda de tamanho quando a pergunta aparece. */
+.pn-lance-aberto {
+  grid-template-columns: 48% minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.pn-lance .pn-confirmar small {
+  display: block;
+}
+
+@media (min-width: 56rem) {
+  .pn-lance .pn-confirmar form {
+    align-items: center;
+  }
+
+  .pn-lance .pn-confirmar form p {
+    flex: 1 1 0;
+  }
+
+  .pn-lance .pn-confirmar form .erro-form {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+.pn-equipamento {
+  margin-top: 2.75rem;
+  border-block: 1px solid var(--borda);
+}
+
+.pn-equipamento summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pn-equipamento summary::-webkit-details-marker {
+  display: none;
+}
+
+.pn-equipamento summary svg {
+  flex: none;
+  transform: rotate(90deg);
+}
+
+.pn-equipamento[open] summary svg {
+  transform: rotate(-90deg);
+}
+
+.pn-equipamento h2 {
+  font-size: 1.125rem;
+}
+
+.pn-equipamento-partes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem 3rem;
+  padding-block: 0.5rem 1.5rem;
+}
+
+.pn-equipamento-partes h3 {
+  font-size: 1rem;
+}
+
+.pn-equipamento-partes dl {
+  margin: 0.5rem 0 0;
+}
+
+.pn-equipamento-partes dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+}
+
+.pn-equipamento-partes :is(dt, p) {
+  color: var(--tinta-suave);
+}
+
+.pn-equipamento-partes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 55.99rem) {
+  .pn-lance {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+  }
+
+  .pn-lance .botao {
+    padding-inline: 0.75rem;
+  }
+
+  .pn-lance-aberto {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.625rem 1rem;
+  }
+
+  /* O vídeo aberto ocupa a linha de cima inteira: não há capa ao lado da pergunta. */
+  .pn-lance-video,
+  .pn-lance-aberto .pn-lance-acoes:has(.pn-confirmar[open]) {
+    grid-column: 1 / -1;
+  }
+
+  .pn-equipamento {
+    margin-top: 2.25rem;
+  }
+}
+
 /* ---------- Pergunta antes do que não dá para desfazer ---------- */
 
 .pn-confirmar summary {
@@ -2949,6 +3161,12 @@ a.pn-reserva:hover {
 
   .pn-manter {
     display: inline-flex;
+  }
+
+  /* No lance, ela entra também no lugar do texto. */
+  .pn-lance:has(.pn-confirmar[open]) .pn-lance-texto,
+  .pn-lance-acoes:has(.pn-confirmar[open]) > .botao {
+    display: none;
   }
 }
 

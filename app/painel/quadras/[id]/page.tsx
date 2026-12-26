@@ -2,23 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LinkVoltar } from "@/app/componentes/voltar";
 import type { LeitorR2 } from "@/app/lib/clipes";
-import { formatarDuracao, formatarHorario, textoStatus } from "@/app/lib/formato";
 import { diaDaSemana, hojeLocal } from "@/app/lib/disponibilidade";
 import { FOTOS_MAX_QUADRA, listarFotos } from "@/app/lib/fotos";
 import { listarHorarios, reservasFuturasPorHorario } from "@/app/lib/horarios-quadra";
 import { clipesDoPainel, detalheQuadra } from "@/app/lib/painel";
 import { poolCompartilhado } from "@/app/lib/pool";
 import { criarR2, lerConfigR2 } from "@/app/lib/r2";
-import { textoCamera, textoVistoHa } from "@/app/painel/apresentacao";
 import type { Params } from "@/app/painel/agenda/url";
 import { GaleriaDoDono } from "@/app/painel/fotos/galeria";
+import { IconeSeta } from "@/app/painel/icones";
 import { exigirSessao } from "@/app/painel/sessao-atual";
-import { VideoClipe } from "@/app/a/[slug]/video-clipe";
+import { momento } from "@/app/painel/textos";
 import { tipoDeQuadra } from "@/app/quadro-home";
 import { AberturaDaQuadra } from "./abertura-da-quadra";
-import { apagarClipeAction } from "./actions";
-import { Confirmar } from "./formularios";
 import { HorariosDaQuadra } from "./horarios";
+import { textosDoLance } from "./lance";
+import { LancesDaQuadra } from "./lances";
 import { FormularioQuadra } from "./precos";
 import { lerSemana } from "./semana";
 
@@ -53,6 +52,7 @@ export default async function PaginaQuadra({ params, searchParams }: Props) {
   const { semana } = await searchParams;
   const { camera } = quadra;
   const tipo = tipoDeQuadra(quadra.esporte || quadra.nome);
+  const data = (d: Date) => momento(d, agora).replace(/^em /, ""); // o rótulo já diz "em"
 
   return (
     <main className="pn-tela">
@@ -76,59 +76,21 @@ export default async function PaginaQuadra({ params, searchParams }: Props) {
             <GaleriaDoDono quadraId={quadra.id} fotos={fotos} max={FOTOS_MAX_QUADRA} armazenamento={config !== null} rotulo="da quadra" />
             <FormularioQuadra quadraId={quadra.id} nome={quadra.nome} esporte={quadra.esporte} />
           </div>
-          <div className="painel">
-            <section className="secao" aria-labelledby="titulo-clipes">
-              <div className="secao-cabeca">
-                <h2 id="titulo-clipes">Clipes</h2>
-                {/* Link comum para recarregar de verdade (URLs novas, status novo). */}
-                <a className="botao" href={`/painel/quadras/${quadra.id}`}>
-                  Atualizar lista
-                </a>
-              </div>
-              {!config && (
-                <p className="suave" role="status">
-                  Vídeos indisponíveis no momento.
-                </p>
-              )}
-              {clipes.length === 0 ? (
-                <p className="suave">Nenhum clipe.</p>
-              ) : (
-                <ol className="lances">
-                  {clipes.map((c) => {
-                    const horario = formatarHorario(c.recebidoEm, agora);
-                    return (
-                      <li key={c.id} className="lance">
-                        <div className="lance-cabeca">
-                          <h3>{horario}</h3>
-                          <p className="lance-meta">
-                            <span>{formatarDuracao(c.duracao)}</span>
-                            <span className={`selo-status selo-${c.status}`}>{textoStatus(c.status)}</span>
-                          </p>
-                        </div>
-                        {c.status === "falhou" && c.motivo && <p className="motivo">Motivo: {c.motivo}</p>}
-                        {c.url && <VideoClipe url={c.url} rotulo={`Clipe de ${horario}`} />}
-                        {c.status !== "pendente" && c.status !== "processando" && (
-                          <Confirmar
-                            acao={apagarClipeAction}
-                            campo="clipeId"
-                            valor={c.id}
-                            rotulo="Apagar"
-                            pergunta="O vídeo é apagado de vez. Não dá para desfazer."
-                            confirmar="Confirmar: apagar clipe"
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </section>
-
-            <section className="secao" aria-labelledby="titulo-camera">
-              <h2 id="titulo-camera">Câmera</h2>
-              {camera ? (
-                <>
-                  <dl className="dados">
+          <LancesDaQuadra
+            quadraId={quadra.id}
+            lances={clipes.map((c) => ({ id: c.id, status: c.status, url: c.url, capa: c.capa, ...textosDoLance(c, agora) }))}
+            armazenamento={config !== null}
+          />
+          <details className="pn-equipamento">
+            <summary>
+              <h2>Dados do equipamento</h2>
+              <IconeSeta para="depois" />
+            </summary>
+            <div className="pn-equipamento-partes">
+              <div>
+                <h3>Câmera</h3>
+                {camera ? (
+                  <dl>
                     <div>
                       <dt>Nome</dt>
                       <dd>{camera.nome}</dd>
@@ -137,50 +99,40 @@ export default async function PaginaQuadra({ params, searchParams }: Props) {
                       <dt>SN</dt>
                       <dd className="mono">{camera.sn}</dd>
                     </div>
-                    <div>
-                      <dt>Status</dt>
-                      <dd>
-                        <span className={`estado estado-${camera.online ? "on" : "off"}`}>{textoCamera(camera)}</span>{" "}
-                        <span className="suave">{textoVistoHa(camera.vistoEm, agora)}</span>
-                      </dd>
-                    </div>
                   </dl>
-                </>
-              ) : (
-                <p className="suave">Sem câmera.</p>
+                ) : (
+                  <p>Sem câmera.</p>
+                )}
+              </div>
+              {quadra.botoes.length === 0 && (
+                <div>
+                  <h3>Botão</h3>
+                  <p>Nenhum botão.</p>
+                </div>
               )}
-            </section>
-
-            <section className="secao" aria-labelledby="titulo-botoes">
-              <h2 id="titulo-botoes">Botões</h2>
-              {quadra.botoes.length === 0 ? (
-                <p className="suave">Nenhum botão. A Strukti instala os botões da quadra.</p>
-              ) : (
-                <ul className="cartoes">
-                  {quadra.botoes.map((b) => (
-                    <li key={b.id} className="cartao">
-                      <dl className="dados">
-                        <div>
-                          <dt>Criado em</dt>
-                          <dd>{formatarHorario(b.criadoEm, agora)}</dd>
-                        </div>
-                        <div>
-                          <dt>Visto em</dt>
-                          <dd>{b.vistoEm ? formatarHorario(b.vistoEm, agora) : "nunca"}</dd>
-                        </div>
-                      </dl>
-                      {b.revogadoEm && (
-                        <p>
-                          <span className="selo-revogado">Revogado</span>{" "}
-                          <span className="suave">{formatarHorario(b.revogadoEm, agora)}</span>
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
+              {quadra.botoes.map((b, i) => (
+                <div key={b.id}>
+                  <h3>Botão{quadra.botoes.length > 1 && ` ${i + 1}`}</h3>
+                  <dl>
+                    <div>
+                      <dt>Criado em</dt>
+                      <dd>{data(b.criadoEm)}</dd>
+                    </div>
+                    <div>
+                      <dt>Último aperto</dt>
+                      <dd>{b.vistoEm ? data(b.vistoEm) : "nunca"}</dd>
+                    </div>
+                    {b.revogadoEm && (
+                      <div>
+                        <dt>Revogado em</dt>
+                        <dd>{data(b.revogadoEm)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </details>
         </HorariosDaQuadra>
       </div>
     </main>

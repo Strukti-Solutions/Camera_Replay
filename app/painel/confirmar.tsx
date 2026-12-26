@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { MSG_TENTE_DE_NOVO } from "./agenda/mensagens";
 import { comRede } from "./com-rede";
 import { focoPerdido } from "./foco";
@@ -19,7 +19,7 @@ export function PedirConfirmacao({
   campos: Record<string, string>;
   rotulo: string;
   rotuloAcessivel?: string; // quando há vários botões iguais na tela
-  pergunta: string;
+  pergunta: ReactNode;
   confirmar: string;
 }) {
   const [estado, enviar, pendente] = useActionState(comRede(acao, semRede), INICIAL);
