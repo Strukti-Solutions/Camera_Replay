@@ -66,25 +66,28 @@ export async function apagarFotoAction(_estado: { erro: string | null }, form: F
   // Sem R2, apagar só a linha deixaria o arquivo órfão no bucket.
   if (!config) return { erro: MSG_SEM_ARMAZENAMENTO };
   const r2 = criarR2(config);
+  let apagada: boolean;
   try {
-    const ok = await apagarFoto(poolCompartilhado(), (chave) => r2.apagar(chave), sessao.arenaId, campo(form, "fotoId"));
-    if (!ok) return { erro: "Foto não encontrada." };
+    apagada = await apagarFoto(poolCompartilhado(), (chave) => r2.apagar(chave), sessao.arenaId, campo(form, "fotoId"));
   } catch (e) {
     return { erro: mensagemDoErro(e, "apagar foto") };
   }
   recarregar();
-  return { erro: null };
+  return { erro: apagada ? null : "Foto não encontrada." };
 }
 
-// Mover e usar como capa: formulários simples, sem mensagem (a ordem na tela é a resposta).
+// Mover e usar como capa: formulários simples, sem mensagem (a ordem na tela é a resposta). A
+// tela só oferece o que dá para fazer: se nada mudou, a dela estava velha, e por isso recarrega.
 export async function moverFotoAction(form: FormData): Promise<void> {
   const sessao = await exigirSessao();
   const direcao = campo(form, "direcao") === "-1" ? -1 : campo(form, "direcao") === "1" ? 1 : null;
   if (direcao === null) return;
-  if (await moverFoto(poolCompartilhado(), sessao.arenaId, campo(form, "fotoId"), direcao)) recarregar();
+  await moverFoto(poolCompartilhado(), sessao.arenaId, campo(form, "fotoId"), direcao);
+  recarregar();
 }
 
 export async function capaFotoAction(form: FormData): Promise<void> {
   const sessao = await exigirSessao();
-  if (await usarComoCapa(poolCompartilhado(), sessao.arenaId, campo(form, "fotoId"))) recarregar();
+  await usarComoCapa(poolCompartilhado(), sessao.arenaId, campo(form, "fotoId"));
+  recarregar();
 }
