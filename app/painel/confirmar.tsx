@@ -24,6 +24,7 @@ export function PedirConfirmacao({
 }) {
   const [estado, enviar, pendente] = useActionState(comRede(acao, semRede), INICIAL);
   const [vista, setVista] = useState(INICIAL); // a resposta que ficou para trás ao fechar
+  const [recusada] = useState(estado.erro !== null); // sem JavaScript, a página volta com a pergunta aberta e o erro nela
   const caixa = useRef<HTMLDetailsElement>(null);
   const botao = useRef<HTMLElement>(null);
   const texto = useRef<HTMLParagraphElement>(null);
@@ -37,6 +38,7 @@ export function PedirConfirmacao({
     <details
       ref={caixa}
       className="pn-confirmar"
+      open={recusada}
       onToggle={(e) => {
         if (e.currentTarget.open) texto.current?.focus();
         else setVista(estado);

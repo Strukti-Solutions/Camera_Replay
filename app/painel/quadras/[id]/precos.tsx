@@ -22,7 +22,7 @@ export function FormularioQuadra({ quadraId, nome, esporte }: { quadraId: string
 
   const { erro, ok } = pendente || estado === vista ? INICIAL : estado;
   // O React volta os campos para o defaultValue depois de cada resposta: o que foi salvo ou,
-  // se foi recusado, o que a pessoa escreveu.
+  // se foi recusado, o que a pessoa escreveu. Até ela chegar, eles não aceitam mais nada.
   const campos = estado.escrito ?? { nome, esporte };
   return (
     <section className="pn-secao" aria-labelledby="titulo-nome">
@@ -32,7 +32,7 @@ export function FormularioQuadra({ quadraId, nome, esporte }: { quadraId: string
         <div className="pn-ficha">
           <div className="campo">
             <label htmlFor="quadra-nome">Nome da quadra</label>
-            <input id="quadra-nome" name="nome" type="text" maxLength={60} defaultValue={campos.nome} required />
+            <input id="quadra-nome" name="nome" type="text" maxLength={60} defaultValue={campos.nome} readOnly={pendente} required />
           </div>
           <div className="campo">
             <label htmlFor="quadra-esporte">Esporte (opcional)</label>
@@ -42,6 +42,7 @@ export function FormularioQuadra({ quadraId, nome, esporte }: { quadraId: string
               type="text"
               maxLength={40}
               defaultValue={campos.esporte}
+              readOnly={pendente}
               placeholder="Ex.: Beach tennis"
             />
           </div>

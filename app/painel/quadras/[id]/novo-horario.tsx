@@ -25,21 +25,11 @@ function VariosDeUmaVez({ quadraId, dia, doDia, v, aoMudar, aoTrocarDia, aoAgir,
   const criar = useAcaoDeHorario(criarFixosAction, aoConcluir, aoAgir);
   const previa = previaDoLote({ diaSemana: dia, ...v }, doDia);
   const erroPreco = erroNoPreco(v.preco);
-  const mudar = (parte: Partial<Lote>) => {
-    criar.esquecer();
-    aoMudar({ ...v, ...parte });
-  };
+  const mudar = (parte: Partial<Lote>) => criar.mexer(() => aoMudar({ ...v, ...parte }));
   return (
     <form {...criar.form} className="pn-lateral-form">
       <input type="hidden" name="quadraId" value={quadraId} />
-      <EscolhaDoDia
-        rotulo="Dia da semana"
-        dia={dia}
-        aoMudar={(d) => {
-          criar.esquecer();
-          aoTrocarDia(d);
-        }}
-      />
+      <EscolhaDoDia rotulo="Dia da semana" dia={dia} aoMudar={(d) => criar.mexer(() => aoTrocarDia(d))} />
       <div className="pn-par">
         <div className="campo">
           <label htmlFor="varios-das">Das</label>
@@ -108,24 +98,9 @@ function UmHorario({ quadraId, dia, doDia, v, aoMudar, aoTrocarDia, aoAgir, aoCo
   return (
     <form {...criar.form} className="pn-lateral-form">
       <input type="hidden" name="quadraId" value={quadraId} />
-      <EscolhaDoDia
-        rotulo="Dia da semana"
-        dia={dia}
-        aoMudar={(d) => {
-          criar.esquecer();
-          aoTrocarDia(d);
-        }}
-      />
+      <EscolhaDoDia rotulo="Dia da semana" dia={dia} aoMudar={(d) => criar.mexer(() => aoTrocarDia(d))} />
       <div className="pn-trio">
-        <CamposDoHorario
-          prefixo="um"
-          v={v}
-          erro={erro}
-          aoMudar={(novo) => {
-            criar.esquecer();
-            aoMudar(novo);
-          }}
-        />
+        <CamposDoHorario prefixo="um" v={v} erro={erro} aoMudar={(novo) => criar.mexer(() => aoMudar(novo))} />
       </div>
       <p id="um-erro" className="erro-form" role="alert">
         {erro?.erro ?? criar.erro}
@@ -154,9 +129,14 @@ export function NovoHorario({
   const [dia, setDia] = useState(diaInicial);
   const [lote, setLote] = useState<Lote | null>(null);
   const [um, setUm] = useState<Rascunho | null>(null);
+  const [enviando, setEnviando] = useState(false); // trocar de aba agora tiraria da tela quem recebe a resposta
+  const agir = (sim: boolean) => {
+    setEnviando(sim);
+    aoAgir(sim);
+  };
   const doDia = horarios.filter((h) => h.diaSemana === dia);
   const sugestao = sugestaoDeHorario(doDia);
-  const comum = { quadraId, dia, doDia, aoTrocarDia: setDia, aoAgir, aoConcluir: (texto: string) => aoConcluir(texto, dia) };
+  const comum = { quadraId, dia, doDia, aoTrocarDia: setDia, aoAgir: agir, aoConcluir: (texto: string) => aoConcluir(texto, dia) };
 
   function seta(e: KeyboardEvent) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -178,6 +158,7 @@ export function NovoHorario({
             aria-selected={aba === id}
             aria-controls="aba-conteudo"
             tabIndex={aba === id ? 0 : -1}
+            disabled={enviando}
             onClick={() => setAba(id)}
           >
             {rotulo}

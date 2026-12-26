@@ -36,6 +36,7 @@ export function HorariosDaQuadra({
   const refMensagem = useRef<HTMLParagraphElement>(null);
   const aVista = useRef<HTMLElement | null>(null); // o horário que a barra não pode tampar
   const emCurso = useRef(false); // com uma ação no caminho, a escolha não muda
+  const trocouODia = useRef(false);
   useAlturaDaBarra(refBarra, aVista, horario !== undefined);
 
   // O que falta fazer quando a barra ou o painel mudar na tela, e não antes (com o painel
@@ -91,11 +92,18 @@ export function HorariosDaQuadra({
     if (outraAba(e)) return;
     e.preventDefault();
     if (emCurso.current) return;
+    trocouODia.current = true;
     setDia(d);
     setEscolha(null);
     setMensagem("");
-    window.history.replaceState(null, "", `?semana=${d}`);
   }
+  // O dia escolhido fica no endereço, para quem recarregar a página. O estado do Next vai junto:
+  // sem ele, a troca conta como navegação, e a resposta que estiver a caminho (uma foto, o nome,
+  // um lance) é jogada fora. Como o Next não fica sabendo do novo endereço, ele põe o antigo de
+  // volta a cada resposta, que sempre traz `horarios` novo.
+  useEffect(() => {
+    if (trocouODia.current) window.history.replaceState(window.history.state, "", `?semana=${dia}`);
+  }, [dia, horarios]);
 
   function abrirPainel(qual: "novo-horario" | "copiar-dia") {
     if (emCurso.current) return;

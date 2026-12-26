@@ -52,30 +52,14 @@ function Conteudo({
           <button type="submit" className="botao botao-perigo-cheio" disabled={apagar.pendente}>
             {apagar.pendente ? "Aguarde…" : "Apagar"}
           </button>
-          <button
-            type="button"
-            className="botao"
-            disabled={apagar.pendente}
-            onClick={() => {
-              apagar.esquecer();
-              aoManter();
-            }}
-          >
+          <button type="button" className="botao" disabled={apagar.pendente} onClick={() => apagar.mexer(aoManter)}>
             Manter
           </button>
         </form>
       ) : (
         <form {...editar.form} noValidate className="pn-barra-form pn-barra-horario">
           <input type="hidden" name="horarioId" value={horario.id} />
-          <CamposDoHorario
-            prefixo="barra"
-            v={v}
-            erro={erro}
-            aoMudar={(novo) => {
-              editar.esquecer();
-              setV(novo);
-            }}
-          />
+          <CamposDoHorario prefixo="barra" v={v} erro={erro} aoMudar={(novo) => editar.mexer(() => setV(novo))} />
           <div className="pn-barra-acoes">
             <button type="submit" className="botao botao-cheio" disabled={editar.pendente || !pronto}>
               {editar.pendente ? "Aguarde…" : "Salvar"}

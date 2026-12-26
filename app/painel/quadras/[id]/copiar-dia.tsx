@@ -25,15 +25,7 @@ export function CopiarUmDia({
   return (
     <form {...copiar.form} className="pn-lateral-form">
       <input type="hidden" name="quadraId" value={quadraId} />
-      <EscolhaDoDia
-        rotulo="Copiar de"
-        dia={de}
-        abertos={abertos}
-        aoMudar={(d) => {
-          copiar.esquecer();
-          setDe(d);
-        }}
-      />
+      <EscolhaDoDia rotulo="Copiar de" dia={de} abertos={abertos} aoMudar={(d) => copiar.mexer(() => setDe(d))} />
       <fieldset className="pn-escolha-dias">
         <legend>Copiar para</legend>
         {ORDEM_DIAS.filter((d) => d !== de).map((d) => (
@@ -43,10 +35,7 @@ export function CopiarUmDia({
               name="destino"
               value={d}
               checked={para.includes(d)}
-              onChange={(e) => {
-                copiar.esquecer();
-                setPara(e.target.checked ? [...para, d] : para.filter((x) => x !== d));
-              }}
+              onChange={(e) => copiar.mexer(() => setPara(e.target.checked ? [...para, d] : para.filter((x) => x !== d)))}
             />
             {nomeLongo(d)}
           </label>
