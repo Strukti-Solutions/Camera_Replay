@@ -185,6 +185,7 @@ test("clipesDoPainel traz todos os status, url só em pronto/parcial, sem expira
   expect(lista).toHaveLength(5);
   for (const c of lista) {
     expect(c.url !== null).toBe(c.status === "pronto" || c.status === "parcial");
+    expect(c.capa).toBe(c.url === null ? null : `https://r2.exemplo/clipes/${s.a.id}/${c.id}.jpg?assinado`);
   }
   expect(lista.find((c) => c.status === "falhou")!.motivo).toBe("câmera offline");
 });
