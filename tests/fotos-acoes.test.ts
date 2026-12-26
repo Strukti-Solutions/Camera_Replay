@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Db } from "@/app/lib/db";
-import { listarFotos, reservarFoto } from "@/app/lib/fotos";
-import { apagarFotoAction, capaFotoAction, moverFotoAction } from "@/app/painel/fotos/actions";
+import { FOTOS_MAX_ARENA, listarFotos, reservarFoto } from "@/app/lib/fotos";
+import { apagarFotoAction, capaFotoAction, enviarFotosAction, moverFotoAction } from "@/app/painel/fotos/actions";
 import { novoBanco } from "./db";
 import { criarArena } from "./fixtures";
 
@@ -53,4 +53,12 @@ test("se outro aparelho apagou a foto ou já mudou a ordem, a tela recarrega e m
   expect(await telasRecarregadas(() => apagarFotoAction({ erro: null }, form(sumida)))).toEqual(TELAS);
   expect(await telasRecarregadas(() => moverFotoAction(form({ fotoId: fotos[2], direcao: "1" })))).toEqual(TELAS);
   expect(await naTela()).toEqual([fotos[0], fotos[2]]);
+});
+
+test("se outro aparelho encheu a arena, o envio recusado também recarrega: a tela não fica em 9 de 10", async () => {
+  for (let i = fotos.length; i < FOTOS_MAX_ARENA; i++) expect((await reservarFoto(db, m.arenaId, null, "image/jpeg", 1000)).ok).toBe(true);
+  const mais = new FormData();
+  mais.set("foto", new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "quadra.jpg"));
+  expect(await enviarFotosAction({ erro: null, enviadas: 0, versao: 0 }, mais)).toEqual({ erro: "A arena já tem 10 fotos.", enviadas: 0, versao: 1 });
+  expect(m.recarregadas).toEqual(TELAS);
 });

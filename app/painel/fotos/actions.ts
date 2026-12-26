@@ -46,7 +46,8 @@ export async function enviarFotosAction(estado: EstadoFotos, form: FormData): Pr
         poolCompartilhado(), r2, sessao.arenaId, quadraDoForm(form), new Uint8Array(await arquivo.arrayBuffer()),
       );
       if (!r.ok) {
-        if (enviadas > 0) recarregar();
+        // O limite pode ter enchido em outro aparelho: a tela passa a mostrar as fotos que valem.
+        recarregar();
         return { erro: r.erro, enviadas, versao };
       }
       enviadas++;
