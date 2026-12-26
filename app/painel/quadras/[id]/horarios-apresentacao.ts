@@ -1,12 +1,6 @@
 // Textos e contagens da tela de horários do dono (sem banco, sem React).
-import type { Horario } from "@/app/lib/horarios";
 
-// Índice = dia da semana (0 = domingo).
-export function contagemPorDia(horarios: Pick<Horario, "diaSemana">[]): number[] {
-  const n = [0, 0, 0, 0, 0, 0, 0];
-  for (const h of horarios) if (h.diaSemana >= 0 && h.diaSemana <= 6) n[h.diaSemana] += 1;
-  return n;
-}
+export const MSG_PRECO_INVALIDO = "Preço inválido. Use reais, por exemplo 80 ou 80,50.";
 
 export function avisoReservas(n: number): string | null {
   if (n <= 0) return null;

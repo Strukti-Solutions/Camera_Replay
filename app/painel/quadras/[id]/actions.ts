@@ -9,7 +9,7 @@ import { poolCompartilhado } from "@/app/lib/pool";
 import { criarR2, lerConfigR2 } from "@/app/lib/r2";
 import { mensagemDoErro } from "@/app/painel/apresentacao";
 import { exigirSessao } from "@/app/painel/sessao-atual";
-import { resumoLote } from "./horarios-apresentacao";
+import { MSG_PRECO_INVALIDO, resumoLote } from "./horarios-apresentacao";
 
 // Server Actions são endpoints públicos: cada uma confere a sessão e usa só o
 // arenaId dela. O id do clipe que vem do formulário passa por apagarClipe, que
@@ -99,13 +99,12 @@ async function rodar(
   }
 }
 
-const PRECO_INVALIDO = "Preço inválido. Use reais, por exemplo 80 ou 80,50.";
 const HORA_INVALIDA = "Hora inválida. Use o formato HH:MM.";
 
 export async function criarHorarioAction(estado: EstadoHorario, form: FormData): Promise<EstadoHorario> {
   return rodar(estado, "criar horário", async (arenaId) => {
     const preco = centavosDeTexto(campo(form, "preco"));
-    if (preco === null) return { erro: PRECO_INVALIDO };
+    if (preco === null) return { erro: MSG_PRECO_INVALIDO };
     const inicio = minutosDeTexto(campo(form, "inicio"));
     const fim = minutosDeTexto(campo(form, "fim"), true);
     if (inicio === null || fim === null) return { erro: HORA_INVALIDA };
@@ -119,7 +118,7 @@ export async function criarHorarioAction(estado: EstadoHorario, form: FormData):
 export async function criarFixosAction(estado: EstadoHorario, form: FormData): Promise<EstadoHorario> {
   return rodar(estado, "criar horários", async (arenaId) => {
     const preco = centavosDeTexto(campo(form, "preco"));
-    if (preco === null) return { erro: PRECO_INVALIDO };
+    if (preco === null) return { erro: MSG_PRECO_INVALIDO };
     const das = minutosDeTexto(campo(form, "das"));
     const ate = minutosDeTexto(campo(form, "ate"), true);
     if (das === null || ate === null) return { erro: HORA_INVALIDA };
@@ -136,7 +135,7 @@ export async function criarFixosAction(estado: EstadoHorario, form: FormData): P
 export async function editarHorarioAction(estado: EstadoHorario, form: FormData): Promise<EstadoHorario> {
   return rodar(estado, "editar horário", async (arenaId) => {
     const preco = centavosDeTexto(campo(form, "preco"));
-    if (preco === null) return { erro: PRECO_INVALIDO };
+    if (preco === null) return { erro: MSG_PRECO_INVALIDO };
     const inicio = minutosDeTexto(campo(form, "inicio"));
     const fim = minutosDeTexto(campo(form, "fim"), true);
     if (inicio === null || fim === null) return { erro: HORA_INVALIDA };

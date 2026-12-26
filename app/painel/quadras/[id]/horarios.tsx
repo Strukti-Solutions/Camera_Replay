@@ -1,30 +1,24 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import type { TipoDeQuadra } from "@/app/componentes/cena/geometria";
 import { irmaosAtrasDoMapa } from "@/app/componentes/mapa-arenas-calculo";
 import {
   chocam, DURACOES_FIXOS, gerarFixos, minutosDeTexto, primeiroChoque, separarChoques, textoIntervalo,
   textoMinutos, validarHorario, type HorarioComId,
 } from "@/app/lib/horarios";
-import { NOMES_DIAS, textoDeCentavos } from "@/app/lib/precos";
-import {
-  apagarHorarioAction, copiarDiaAction, criarFixosAction, criarHorarioAction, editarHorarioAction,
-  type EstadoHorario,
-} from "./actions";
-import {
-  avisoReservas, contagemPorDia, precoParaCampo, rotuloDuracao, valorHora,
-} from "./horarios-apresentacao";
+import { NOMES_DIAS } from "@/app/lib/precos";
+import { destampar, jeitoDeRolar, useAlturaDaBarra } from "../../barra-de-baixo";
+import { outraAba } from "../../outra-aba";
+import { copiarDiaAction, criarFixosAction, criarHorarioAction, type EstadoHorario } from "./actions";
+import { BarraDoHorario } from "./barra-do-horario";
+import { rotuloDuracao } from "./horarios-apresentacao";
+import { ORDEM_DIAS, type Rascunho } from "./semana";
+import { SemanaDaQuadra } from "./semana-da-quadra";
 
-// Segunda primeiro, domingo por último: a semana de quadra começa na segunda.
-const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
-const ABREVIADOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const LONGOS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 const minusculo = (d: number) => NOMES_DIAS[d].toLowerCase();
 
 const INICIAL: EstadoHorario = { erro: null, mensagem: null, versao: 0 };
-
-type Painel = { tipo: "novo" } | { tipo: "editar"; id: string } | { tipo: "copiar" };
-type Rascunho = { inicio: string; fim: string; preco: string };
 
 // useActionState + aviso de conclusão: cada resposta traz uma `versao` nova;
 // sem erro, o pai recebe a mensagem de sucesso (fecha o painel, mostra o texto).
@@ -130,32 +124,6 @@ function PainelLateral({ titulo, aoFechar, children }: { titulo: string; aoFecha
   );
 }
 
-// ---------- Apagar (caixinha e painel) ----------
-
-function ConfirmaApagar({
-  horario, reservas, aoCancelar, aoConcluir,
-}: { horario: HorarioComId; reservas: number; aoCancelar: () => void; aoConcluir: (m: string) => void }) {
-  const [estado, acao, pendente] = useAcao(apagarHorarioAction, aoConcluir);
-  const aviso = avisoReservas(reservas);
-  return (
-    <form action={acao} className="hr-confirma">
-      <input type="hidden" name="horarioId" value={horario.id} />
-      <p>
-        Apagar <b>{textoIntervalo(horario)}</b>?{aviso ? ` ${aviso}` : ""}
-      </p>
-      <div className="hr-linha-botoes">
-        <button type="submit" className="botao botao-perigo-cheio" disabled={pendente}>
-          {pendente ? "Apagando…" : "Confirmar: apagar"}
-        </button>
-        <button type="button" className="botao" onClick={aoCancelar} autoFocus>
-          Cancelar
-        </button>
-      </div>
-      <p className="erro-form" role="alert">{estado.erro}</p>
-    </form>
-  );
-}
-
 // ---------- Campos de um horário ----------
 
 function CamposHorario({
@@ -182,52 +150,6 @@ function CamposHorario({
           placeholder="80,00" value={v.preco} onChange={(e) => aoMudar("preco", e.target.value)} />
       </div>
     </div>
-  );
-}
-
-// ---------- Editar ----------
-
-function EditarHorario({
-  horario, horarios, reservas, aoConflito, aoConcluir,
-}: {
-  horario: HorarioComId; horarios: HorarioComId[]; reservas: number;
-  aoConflito: (id: string | null) => void; aoConcluir: (m: string) => void;
-}) {
-  const [v, setV] = useState<Rascunho>({
-    inicio: valorHora(horario.inicio), fim: valorHora(horario.fim), preco: precoParaCampo(horario.precoCentavos),
-  });
-  const [apagando, setApagando] = useState(false);
-  const [estado, acao, pendente] = useAcao(editarHorarioAction, aoConcluir);
-  const a = analisar(horario.diaSemana, v.inicio, v.fim, horarios, horario.id);
-  const choqueId = a.choque?.id ?? null;
-  useEffect(() => {
-    aoConflito(choqueId);
-    return () => aoConflito(null);
-  }, [choqueId, aoConflito]);
-  const aviso = avisoReservas(reservas);
-  return (
-    <>
-      <form action={acao} className="hr-form">
-        <input type="hidden" name="horarioId" value={horario.id} />
-        <CamposHorario prefixo="ed" v={v} invalido={!a.valido && (a.choque !== null || a.erro !== null)}
-          aoMudar={(c, valor) => setV((x) => ({ ...x, [c]: valor }))} />
-        <MensagemChoque choque={a.choque} erro={a.erro} />
-        {aviso && <p className="hr-aviso hr-aviso-info">{aviso}</p>}
-        <p className="erro-form" role="alert">{estado.erro}</p>
-        <div className="hr-linha-botoes">
-          <button type="submit" className="botao botao-cheio" disabled={pendente || !a.valido}>
-            {pendente ? "Salvando…" : "Salvar"}
-          </button>
-          <button type="button" className="botao botao-perigo" onClick={() => setApagando(true)}>
-            Apagar
-          </button>
-        </div>
-      </form>
-      {apagando && (
-        <ConfirmaApagar horario={horario} reservas={reservas} aoCancelar={() => setApagando(false)}
-          aoConcluir={aoConcluir} />
-      )}
-    </>
   );
 }
 
@@ -336,19 +258,11 @@ function VariosFixos({
 }
 
 function NovoHorario({
-  quadraId, dia, horarios, aoConflito, aoConcluir,
-}: {
-  quadraId: string; dia: number; horarios: HorarioComId[];
-  aoConflito: (id: string | null) => void; aoConcluir: (m: string) => void;
-}) {
+  quadraId, dia, horarios, aoConcluir,
+}: { quadraId: string; dia: number; horarios: HorarioComId[]; aoConcluir: (m: string) => void }) {
   const [aba, setAba] = useState<"um" | "fixos">("um");
   const [um, setUm] = useState<Rascunho>({ inicio: "", fim: "", preco: "" });
   const [fixos, setFixos] = useState<Fixos>({ das: "07:00", ate: "22:00", duracao: 60, preco: "" });
-  const choqueId = aba === "um" ? (analisar(dia, um.inicio, um.fim, horarios).choque?.id ?? null) : null;
-  useEffect(() => {
-    aoConflito(choqueId);
-    return () => aoConflito(null);
-  }, [choqueId, aoConflito]);
 
   const abas = [["um", "Um horário"], ["fixos", "Vários fixos"]] as const;
   return (
@@ -415,150 +329,176 @@ function CopiarDia({ quadraId, dia, aoConcluir }: { quadraId: string; dia: numbe
 
 // ---------- Tela ----------
 
+// "Horários e preços", com a barra do horário tocado. `children` é o resto da página: a barra
+// precisa ser a última da coluna para ficar embaixo da tela do começo ao fim dela.
 export function HorariosDaQuadra({
-  quadraId, horarios, reservasFuturas, diaInicial,
+  quadraId, nome, tipo, horarios, reservasFuturas, diaInicial, children,
 }: {
-  quadraId: string; horarios: HorarioComId[]; reservasFuturas: Record<string, number>; diaInicial: number;
+  quadraId: string;
+  nome: string;
+  tipo: TipoDeQuadra;
+  horarios: HorarioComId[];
+  reservasFuturas: Record<string, number>;
+  diaInicial: number;
+  children: ReactNode;
 }) {
   const [dia, setDia] = useState(diaInicial);
-  const [painel, setPainel] = useState<Painel | null>(null);
-  const [apagando, setApagando] = useState<string | null>(null);
-  const [conflito, setConflito] = useState<string | null>(null);
+  // O horário inteiro, e não só o id: ao apagar, ele sai da lista junto com a resposta do
+  // servidor, e a barra precisa continuar aqui para recebê-la.
+  const [escolha, setEscolha] = useState<{ horario: HorarioComId; apagando: boolean } | null>(null);
+  const [painel, setPainel] = useState<"novo-horario" | "copiar-dia" | null>(null);
   const [mensagem, setMensagem] = useState("");
-  const abridor = useRef<HTMLElement | null>(null);
-  const botaoNovo = useRef<HTMLButtonElement>(null);
+  const horario = escolha?.horario;
 
-  const contagem = contagemPorDia(horarios);
-  const doDia = horarios.filter((h) => h.diaSemana === dia);
-  const editado = painel?.tipo === "editar" ? horarios.find((h) => h.id === painel.id) : undefined;
-  const aberto = painel !== null && (painel.tipo !== "editar" || editado !== undefined);
+  const refBarra = useRef<HTMLElement>(null);
+  const refMensagem = useRef<HTMLParagraphElement>(null);
+  const aVista = useRef<HTMLElement | null>(null); // o horário que a barra não pode tampar
+  const emCurso = useRef(false); // com uma ação no caminho, a escolha não muda
+  useAlturaDaBarra(refBarra, aVista, horario !== undefined);
 
-  // Ao fechar, o foco volta a quem abriu (ou ao "+ Novo horário" se ele sumiu).
-  const estavaAberto = useRef(false);
+  // O que falta fazer quando a barra ou o painel mudar na tela, e não antes (com o painel
+  // aberto, nada atrás dele recebe foco): levar o foco, destampar, mostrar o aviso.
+  const depois = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (estavaAberto.current && !aberto) {
-      const el = abridor.current;
-      (el && el.isConnected ? el : botaoNovo.current)?.focus();
-    }
-    estavaAberto.current = aberto;
-  }, [aberto, horarios]);
+    const fazer = depois.current;
+    depois.current = null;
+    fazer?.();
+  }, [escolha, painel]);
+  // O botão sempre está na tela; o horário e o nome do dia saem com o último horário da semana.
+  const focar = (id: string, opcoes?: FocusOptions) =>
+    (document.getElementById(id) ?? document.getElementById("novo-horario"))?.focus(opcoes);
 
-  // Foco pedido por quem apagou: roda depois do render, quando o botão já está habilitado.
-  const [focarNovo, setFocarNovo] = useState(false);
-  const [focarX, setFocarX] = useState<string | null>(null);
-  useEffect(() => {
-    if (focarNovo) {
-      botaoNovo.current?.focus();
-      setFocarNovo(false);
-    }
-  }, [focarNovo, horarios]);
-  useEffect(() => {
-    if (focarX) {
-      document.getElementById(`hr-x-${focarX}`)?.focus();
-      setFocarX(null);
-    }
-  }, [focarX]);
-
-  const abrir = (p: Painel, el: HTMLElement) => {
-    abridor.current = el;
-    setApagando(null);
+  function escolher(h: HorarioComId, e: MouseEvent<HTMLButtonElement>) {
+    if (emCurso.current) return;
+    if (h.id === horario?.id) return fechar();
+    const bloco = e.currentTarget, peloTeclado = e.detail === 0;
+    depois.current = () => {
+      aVista.current = bloco;
+      if (refBarra.current) destampar(bloco, refBarra.current);
+      if (peloTeclado) focar("barra-texto"); // ela fica depois da semana inteira
+    };
     setMensagem("");
-    setPainel(p);
-  };
-  const fechar = () => {
+    setDia(h.diaSemana);
+    setEscolha({ horario: h, apagando: false });
+  }
+
+  function fechar() {
+    if (emCurso.current || !horario) return;
+    depois.current = () => focar(`h-${horario.id}`);
+    setEscolha(null);
+  }
+
+  function pedirParaApagar(apagando: boolean) {
+    if (!escolha) return;
+    depois.current = () => focar(apagando ? "barra-texto" : "barra-apagar");
+    setEscolha({ ...escolha, apagando });
+  }
+
+  // O foco volta para onde estava, e a página só rola se o aviso não estiver à vista.
+  function concluir(texto: string, foco: string) {
+    depois.current = () => {
+      focar(foco, { preventScroll: true });
+      refMensagem.current?.scrollIntoView({ block: "nearest", behavior: jeitoDeRolar() });
+    };
+    setMensagem(texto);
+    setEscolha(null);
     setPainel(null);
-    setConflito(null);
+  }
+
+  function trocarDia(d: number, e: MouseEvent<HTMLAnchorElement>) {
+    if (outraAba(e)) return;
+    e.preventDefault();
+    if (emCurso.current) return;
+    setDia(d);
+    setEscolha(null);
+    setMensagem("");
+    window.history.replaceState(null, "", `?semana=${d}`);
+  }
+
+  function abrirPainel(qual: "novo-horario" | "copiar-dia") {
+    if (emCurso.current) return;
+    setMensagem("");
+    setEscolha(null);
+    setPainel(qual);
+  }
+  const fecharPainel = () => {
+    if (painel) depois.current = () => focar(painel);
+    setPainel(null);
   };
-  const concluir = (m: string) => {
-    // Apagou pela caixinha: a caixinha some e o foco iria para o body.
-    if (apagando) setFocarNovo(true);
-    setMensagem(m);
-    setApagando(null);
-    fechar();
-  };
-  const cancelarApagar = (id: string) => {
-    setApagando(null);
-    setFocarX(id);
-  };
+
+  useEffect(() => {
+    if (!horario) return;
+    const tecla = (e: KeyboardEvent) => {
+      // Num campo de fora da barra (o nome da quadra), Esc é dele.
+      const deFora = e.target instanceof HTMLInputElement && !refBarra.current?.contains(e.target);
+      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && !deFora) fechar();
+    };
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  });
+
+  // Quem fecha o painel volta para este botão, que muda de lugar quando a semana está vazia.
+  const novoHorario = (
+    <button id="novo-horario" type="button" className="botao botao-cheio" onClick={() => abrirPainel("novo-horario")}>
+      Novo horário
+    </button>
+  );
 
   return (
-    <div className="horarios">
-      <div className="hr-dias" role="group" aria-label="Dia da semana">
-        {ORDEM_DIAS.map((d) => {
-          const n = contagem[d];
-          return (
-            <button key={d} type="button" className="hr-dia" aria-pressed={d === dia}
-              aria-label={`${NOMES_DIAS[d]}, ${n === 0 ? "sem horários" : n === 1 ? "1 horário" : `${n} horários`}`}
-              onClick={() => { setDia(d); setApagando(null); setMensagem(""); }}>
-              <span>{ABREVIADOS[d]}</span>
-              <small aria-hidden="true">{n === 0 ? "—" : n}</small>
-            </button>
-          );
-        })}
-      </div>
-
-      <h3 className="hr-titulo-dia">{LONGOS[dia]}</h3>
-      {horarios.length === 0 && (
-        <p className="suave">Sem horários: esta quadra ainda não aceita reservas.</p>
-      )}
-      {horarios.length > 0 && doDia.length === 0 && <p className="suave">Sem horários neste dia.</p>}
-
-      <ul className="hr-slots">
-        {doDia.map((h) => {
-          const nome = textoIntervalo(h);
-          return (
-            <li key={h.id} className={`hr-slot${conflito === h.id ? " hr-slot-conflito" : ""}${apagando === h.id ? " hr-slot-largo" : ""}`}>
-              <button type="button" className="hr-slot-corpo"
-                aria-label={`Editar ${nome}, ${textoDeCentavos(h.precoCentavos)}`}
-                onClick={(e) => abrir({ tipo: "editar", id: h.id }, e.currentTarget)}>
-                <strong>{nome}</strong>
-                <span>{textoDeCentavos(h.precoCentavos)}</span>
+    <>
+      <section id="horarios" className="pn-painel" aria-labelledby="titulo-horarios">
+        <div className="pn-secao-cabeca">
+          <h2 id="titulo-horarios">Horários e preços</h2>
+          {horarios.length > 0 && (
+            <div className="pn-secao-acoes">
+              <button id="copiar-dia" type="button" className="botao" onClick={() => abrirPainel("copiar-dia")}>
+                Copiar um dia
               </button>
-              <button type="button" id={`hr-x-${h.id}`} className="hr-slot-x" aria-label={`Apagar ${nome}`}
-                onClick={() => { setMensagem(""); setApagando(h.id); }}>
-                ✕
-              </button>
-              {apagando === h.id && (
-                <ConfirmaApagar horario={h} reservas={reservasFuturas[h.id] ?? 0}
-                  aoCancelar={() => cancelarApagar(h.id)} aoConcluir={concluir} />
-              )}
-            </li>
-          );
-        })}
-        <li className="hr-slot-lista-novo">
-          <button ref={botaoNovo} type="button" className="hr-slot hr-slot-novo"
-            onClick={(e) => abrir({ tipo: "novo" }, e.currentTarget)}>
-            + Novo horário
-          </button>
-        </li>
-      </ul>
-
-      <p className="ok-form" role="status">{mensagem}</p>
-
-      {doDia.length > 0 && (
-        <div>
-          <button type="button" className="botao" onClick={(e) => abrir({ tipo: "copiar" }, e.currentTarget)}>
-            Copiar {minusculo(dia)} para outros dias…
-          </button>
+              {novoHorario}
+            </div>
+          )}
         </div>
+        <p ref={refMensagem} className="pn-feito" role="status">
+          {mensagem}
+        </p>
+        {horarios.length === 0 ? (
+          <div className="pn-semana-vazia">
+            <p>Nenhum horário ainda. Sem horários, a quadra não recebe reservas.</p>
+            {novoHorario}
+          </div>
+        ) : (
+          <SemanaDaQuadra horarios={horarios} dia={dia} escolhido={horario?.id ?? null} aoEscolher={escolher} aoTrocarDia={trocarDia} />
+        )}
+      </section>
+      {children}
+      {horario && escolha && (
+        <BarraDoHorario
+          ref={refBarra}
+          tipo={tipo}
+          nome={nome}
+          horario={horario}
+          doDia={horarios.filter((h) => h.diaSemana === horario.diaSemana)}
+          reservas={reservasFuturas[horario.id] ?? 0}
+          apagando={escolha.apagando}
+          aoPedirParaApagar={() => pedirParaApagar(true)}
+          aoManter={() => pedirParaApagar(false)}
+          aoFechar={fechar}
+          aoAgir={(sim) => {
+            emCurso.current = sim;
+          }}
+          aoConcluir={(texto) => concluir(texto, escolha.apagando ? `dia-${horario.diaSemana}` : `h-${horario.id}`)}
+        />
       )}
-
-      {aberto && painel?.tipo === "novo" && (
-        <PainelLateral titulo={`Novo horário · ${minusculo(dia)}`} aoFechar={fechar}>
-          <NovoHorario quadraId={quadraId} dia={dia} horarios={horarios} aoConflito={setConflito} aoConcluir={concluir} />
+      {painel === "novo-horario" && (
+        <PainelLateral titulo={`Novo horário · ${minusculo(dia)}`} aoFechar={fecharPainel}>
+          <NovoHorario quadraId={quadraId} dia={dia} horarios={horarios} aoConcluir={(texto) => concluir(texto, painel)} />
         </PainelLateral>
       )}
-      {aberto && painel?.tipo === "editar" && editado && (
-        <PainelLateral titulo={`Horário · ${minusculo(editado.diaSemana)} ${textoIntervalo(editado)}`} aoFechar={fechar}>
-          <EditarHorario key={editado.id} horario={editado} horarios={horarios}
-            reservas={reservasFuturas[editado.id] ?? 0} aoConflito={setConflito} aoConcluir={concluir} />
+      {painel === "copiar-dia" && (
+        <PainelLateral titulo={`Copiar ${minusculo(dia)} para outros dias`} aoFechar={fecharPainel}>
+          <CopiarDia quadraId={quadraId} dia={dia} aoConcluir={(texto) => concluir(texto, painel)} />
         </PainelLateral>
       )}
-      {aberto && painel?.tipo === "copiar" && (
-        <PainelLateral titulo={`Copiar ${minusculo(dia)} para outros dias`} aoFechar={fechar}>
-          <CopiarDia quadraId={quadraId} dia={dia} aoConcluir={concluir} />
-        </PainelLateral>
-      )}
-    </div>
+    </>
   );
 }

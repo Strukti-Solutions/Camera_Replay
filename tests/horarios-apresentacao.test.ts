@@ -1,16 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { avisoReservas, contagemPorDia, precoParaCampo, resumoLote, rotuloDuracao, valorHora } from "@/app/painel/quadras/[id]/horarios-apresentacao";
-
-const h = (diaSemana: number) => ({ id: `h${Math.random()}`, diaSemana, inicio: 420, fim: 480, precoCentavos: 8000 });
-
-describe("contagemPorDia", () => {
-  test("conta por dia da semana, índice 0 = domingo", () => {
-    expect(contagemPorDia([h(1), h(1), h(0), h(6)])).toEqual([1, 2, 0, 0, 0, 0, 1]);
-  });
-  test("sem horários, sete zeros", () => {
-    expect(contagemPorDia([])).toEqual([0, 0, 0, 0, 0, 0, 0]);
-  });
-});
+import { avisoReservas, precoParaCampo, resumoLote, rotuloDuracao, valorHora } from "@/app/painel/quadras/[id]/horarios-apresentacao";
 
 describe("avisoReservas", () => {
   test("0 reservas, sem aviso", () => {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { destampar, useAlturaDaBarra } from "../barra-de-baixo";
+import { outraAba } from "../outra-aba";
 import { BarraDaEscolha, type Passo } from "./barra";
 import { aoReceber, chavesDe, comEscolha, dadosDaBarra, livresDoDia, NADA, tocar, type Escolha } from "./escolha";
 import { blocosDoPeriodo, type Bloco } from "./quadro";
@@ -20,14 +22,6 @@ export type DadosAgenda = Omit<QuadroProps, "escolhidos" | "hrefDo" | "aoTocar">
 let emCurso = false;
 
 const donoDoMotivo = (e: Escolha) => (e.tipo === "item" ? e.chave : e.tipo === "livres" ? e.quadraId : null);
-const outraAba = (e: MouseEvent) => e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
-
-// A barra nunca tampa o bloco escolhido: se tampar, a página rola só a diferença.
-function destampar(bloco: Element, barra: Element) {
-  const falta = bloco.getBoundingClientRect().bottom + 8 - barra.getBoundingClientRect().top;
-  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (falta > 0) window.scrollBy({ top: falta, behavior: parado ? "instant" : "smooth" });
-}
 
 // O quadro com a escolha na hora, sem ir ao servidor: ela mora aqui e no endereço, trocado
 // sem encher o histórico. Tudo o que se toca é um link para a mesma tela com outra escolha,
@@ -109,28 +103,8 @@ export function AgendaViva({ dados, cabeca, children }: { dados: DadosAgenda; ca
     mostrar.current = null;
   });
 
-  // A página sabe a altura da barra, para o foco e a âncora pararem acima dela (painel.css).
-  // Ela também cresce sem a escolha mudar: uma mensagem de erro, a tela que gira.
   const aberta = barra !== null;
-  useLayoutEffect(() => {
-    const el = refBarra.current, pagina = el?.closest("main");
-    if (!aberta || !el || !pagina) return;
-    let altura = 0;
-    const medir = () => {
-      altura = el.offsetHeight;
-      pagina.style.setProperty("--barra-altura", `${altura}px`);
-    };
-    medir();
-    const olho = new ResizeObserver(() => {
-      if (el.offsetHeight > altura && aVista.current) destampar(aVista.current, el);
-      medir();
-    });
-    olho.observe(el);
-    return () => {
-      olho.disconnect();
-      pagina.style.removeProperty("--barra-altura");
-    };
-  }, [aberta]);
+  useAlturaDaBarra(refBarra, aVista, aberta);
 
   // Chegaram dados: se vieram de uma ação feita aqui, o aviso dela ganha o foco.
   useEffect(() => {
