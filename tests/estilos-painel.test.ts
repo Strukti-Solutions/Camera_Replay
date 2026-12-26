@@ -55,7 +55,16 @@ test("numa tela que cabe inteira, o topo continua transparente sobre a cena", ()
 test("com a barra aberta, o foco do teclado para acima dela em toda a página, pela altura que a tela mede", () => {
   expect(CSS).toMatch(/\.pn-tela:has\(\.pn-barra\) :is\([^)]*\):not\(\.pn-barra \*\) \{\s*scroll-margin-bottom: calc\(var\(--barra-altura\) \+/);
   expect(TELAS).toContain('setProperty("--barra-altura"');
+  const naRegra = /\.pn-tela:has\(\.pn-barra\) :is\(([^)]*)\)/.exec(CSS)?.[1].split(", ");
+  const usadas = ["button", "input", "select", "textarea", "summary"].filter((t) => new RegExp(`<${t}\\b`).test(TELAS));
+  expect(naRegra).toEqual(expect.arrayContaining(["a", ...usadas]));
   expect(CSS).toMatch(/\.pn-tela:has\(\.pn-barra\) \.pn-bloco \{\s*scroll-margin-top: clamp\([^;]*var\(--barra-altura\)/); // sobe menos quando falta altura
+});
+
+test("o contorno do foco aparece mesmo num título que corta o texto e num bloco que já tem anel", () => {
+  expect(regra(".pn-quem h3")).toContain("overflow: hidden");
+  expect(regra(".pn-quem .pn-nome:focus-visible::after")).toContain("outline: 3px solid var(--foco)");
+  expect(regra(".pn-escolhido .pn-bloco:focus-visible")).toContain("outline-offset: 7px");
 });
 
 test("botão cheio continua cheio com o ponteiro em cima: .botao:hover trocaria só o fundo, e o texto sumiria", () => {

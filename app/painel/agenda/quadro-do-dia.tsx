@@ -4,6 +4,7 @@ import type { TipoDeQuadra } from "@/app/componentes/cena/geometria";
 import { MiniaturaDaQuadra } from "@/app/componentes/miniatura-quadra";
 import { textoMinutos } from "@/app/lib/horarios";
 import { CAMERA_NA_AGENDA, type EstadoCamera } from "../cameras";
+import { mostrarPorInteiro } from "../foco";
 import { IconeCamera } from "../icones";
 import {
   alturaDaHora, blocosDoPeriodo, eixoDaAgenda, janelaDoPeriodo, linhaEmSequencia, marcasDaRegua, QUANDO, textosDoBloco, trecho,
@@ -113,6 +114,7 @@ export function QuadroDoDia({ quadras, blocos, periodo, minuto, passou, diaDaSem
           "--hora-alta": `${alturaDaHora(visiveis, eixo)}px`,
           "--agora": parte((agora ?? eixo.de) - eixo.de),
         })}
+        onFocus={mostrarPorInteiro}
       >
         <div className="pn-regua" aria-hidden="true">
           <ol>

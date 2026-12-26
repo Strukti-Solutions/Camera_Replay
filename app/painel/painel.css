@@ -856,6 +856,18 @@ html:has(.pn-casca) {
   text-decoration: underline;
 }
 
+/* O título corta o que passa de duas linhas, e cortaria também o contorno do foco: ele vai
+   para a área de toque. */
+.pn-quem .pn-nome:focus-visible {
+  outline: none;
+}
+
+.pn-quem .pn-nome:focus-visible::after {
+  outline: 3px solid var(--foco);
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+
 .pn-esporte {
   color: var(--tinta-suave);
   font-size: 0.875rem;
@@ -1037,6 +1049,13 @@ a.pn-reserva:hover {
 .pn-escolhido .pn-bloco {
   outline: 3px solid var(--link);
   outline-offset: 2px;
+}
+
+/* Escolhido e em foco: o anel do foco fica por fora do da escolha. */
+.pn-escolhido .pn-bloco:focus-visible {
+  box-shadow: 0 0 0 2px var(--fundo), 0 0 0 5px var(--link);
+  outline-color: var(--foco);
+  outline-offset: 7px;
 }
 
 .pn-escolhido .pn-livre,
@@ -1670,7 +1689,7 @@ a.pn-reserva:hover {
   }
 }
 
-.pn-tela:has(.pn-barra) :is(a, button, input, [tabindex]):not(.pn-barra *) {
+.pn-tela:has(.pn-barra) :is(a, button, input, select, summary, [tabindex]):not(.pn-barra *) {
   scroll-margin-bottom: calc(var(--barra-altura) + 0.5rem);
 }
 
@@ -2813,11 +2832,13 @@ a.pn-reserva:hover {
   cursor: progress;
 }
 
-/* O campo de arquivo fica escondido dentro do quadro; o foco aparece no quadro. */
+/* O campo de arquivo fica escondido dentro do quadro; o foco aparece no quadro. Da altura
+   dele, para a página rolar até mostrá-lo inteiro. */
 .pn-foto-nova input {
   position: absolute;
+  top: 0;
   width: 1px;
-  height: 1px;
+  height: 100%;
   opacity: 0;
   overflow: hidden;
 }
