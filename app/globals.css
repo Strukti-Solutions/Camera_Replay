@@ -754,8 +754,7 @@ video {
 }
 
 /* Links de texto do painel com alvo de toque confortável. */
-.painel p > a:not(.botao),
-.cartao h2 a {
+.painel p > a:not(.botao) {
   display: inline-flex;
   align-items: center;
   min-height: var(--alvo);
@@ -854,15 +853,6 @@ video {
 
 .estado-off {
   color: var(--perigo);
-}
-
-.estado-nenhum {
-  color: var(--tinta-suave);
-}
-
-.estado-nenhum::before {
-  background: transparent;
-  border: 2px solid currentColor;
 }
 
 .selo-revogado,
@@ -3230,10 +3220,6 @@ a.ar-quadra:focus-visible {
     font-size: 0.85rem;
     padding-inline: 0.25rem;
   }
-
-  .cartao-com-capa {
-    grid-template-columns: 6rem minmax(0, 1fr);
-  }
 }
 
 /* Detalhe da reserva: dados de um lado, lances do outro. */
@@ -3418,52 +3404,6 @@ a.ar-quadra:focus-visible {
   overflow: hidden;
 }
 
-/* Capa da quadra no cartão do painel, ao lado do nome; sem foto,
-   fundo neutro com o esporte. */
-.cartao-com-capa {
-  grid-template-columns: 8rem minmax(0, 1fr);
-  column-gap: 1rem;
-  padding: 0;
-  /* Sem a borda cinza do .cartao (ela contornava a foto): sombra, como em Minhas reservas. */
-  border: 0;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgb(14 28 43 / 0.1);
-}
-
-.cartao-com-capa > :not(.capa-quadra) {
-  grid-column: 2;
-  padding-right: 1rem;
-}
-
-.cartao-com-capa > h2 {
-  padding-top: 0.75rem;
-}
-
-.cartao-com-capa > :last-child {
-  padding-bottom: 1rem;
-}
-
-/* Encostada na borda esquerda, como a foto dos cartões de Minhas reservas. */
-.capa-quadra {
-  grid-row: 1 / span 2;
-  align-self: stretch;
-  min-height: 6rem;
-  overflow: hidden;
-  border-radius: 14px 0 0 14px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--navy-700), var(--navy-500));
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-.capa-quadra span {
-  padding: 0.25rem;
-}
-
-.capa-quadra img,
 .rv-foto img {
   width: 100%;
   height: 100%;
@@ -3472,29 +3412,23 @@ a.ar-quadra:focus-visible {
 }
 
 /* Ao passar o mouse (ou tocar), o cartão só sobe um pouco. */
-.rv-cartao,
-.cartao-com-capa {
+.rv-cartao {
   transition: transform 180ms ease-out, box-shadow 180ms ease-out;
 }
 
 .rv-cartao:hover,
-.rv-cartao:active,
-.cartao-com-capa:hover,
-.cartao-com-capa:active {
+.rv-cartao:active {
   transform: translateY(-4px);
   box-shadow: 0 12px 28px rgb(14 28 43 / 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rv-cartao,
-  .cartao-com-capa {
+  .rv-cartao {
     transition: none;
   }
 
   .rv-cartao:hover,
-  .rv-cartao:active,
-  .cartao-com-capa:hover,
-  .cartao-com-capa:active {
+  .rv-cartao:active {
     transform: none;
   }
 }
@@ -3524,45 +3458,6 @@ a.ar-quadra:focus-visible {
 
 .rv-cartao .erro-form:empty {
   display: none;
-}
-
-/* ---------- Lista de quadras do dono: preço, fotos e selo ---------- */
-
-.cartao-com-capa > .capa-quadra {
-  grid-row: 1 / span 3;
-}
-
-.qd-esporte {
-  color: var(--tinta-suave);
-  font-size: 0.85em;
-  font-weight: 500;
-}
-
-.qd-resumo {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-  color: var(--tinta-suave);
-  font-size: 0.9rem;
-}
-
-.qd-selo {
-  padding: 0.1rem 0.55rem;
-  border-radius: var(--raio-campo);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.qd-selo-ok {
-  background: color-mix(in srgb, var(--sucesso) 14%, var(--superficie));
-  color: var(--sucesso);
-}
-
-.qd-selo-falta {
-  background: color-mix(in srgb, var(--perigo) 12%, var(--superficie));
-  color: var(--perigo);
 }
 
 /* Mapinha da tela Arena do dono. */

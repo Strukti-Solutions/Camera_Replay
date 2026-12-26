@@ -218,6 +218,7 @@ html:has(.pn-casca) {
   gap: 0 1.75rem;
   margin-top: 0.625rem;
   color: var(--navy-200);
+  overflow-wrap: anywhere;
 }
 
 .pn-abertura-linha b {
@@ -864,6 +865,7 @@ html:has(.pn-casca) {
 .pn-esporte {
   color: var(--tinta-suave);
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .pn-selo {
@@ -1509,8 +1511,8 @@ a.pn-reserva:hover {
   }
 
   /* 44 px de toque: sobe para o respiro de cima do quadro. */
-  .pn-nome::after {
-    top: -0.5rem;
+  .pn-quem .pn-nome::after {
+    top: -0.8125rem;
   }
 
   .pn-quem .pn-mini,
@@ -1965,6 +1967,133 @@ a.pn-reserva:hover {
   }
 }
 
+/* ---------- Quadras: a arena vista de cima ---------- */
+
+/* O painel sobe por cima do pé da faixa, como na Agenda. */
+.pn-abertura:has(+ .pn-corpo > .pn-planta) {
+  padding-bottom: 7.75rem;
+}
+
+.pn-planta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 1.75rem 1.5rem;
+}
+
+/* O link do nome cobre o bloco inteiro. */
+.pn-planta-quadra {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  max-width: 26rem;
+}
+
+.pn-planta-desenho {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pn-planta h2 {
+  font-size: 1.375rem;
+  overflow-wrap: anywhere;
+}
+
+.pn-planta-quadra:hover .pn-nome {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pn-planta-dados {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  list-style: none;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.pn-planta-dados :is(.pn-selo-no-ar, .pn-selo-sem-sinal) {
+  font-weight: 500;
+}
+
+/* Por cima do link do nome. */
+.pn-criar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-block: -0.375rem;
+  font-weight: 600;
+}
+
+.pn-nota {
+  max-width: 62ch;
+  padding-block: 1.25rem 2.5rem;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+/* Arena de uma quadra só: o texto vai para o lado do desenho. */
+@media (min-width: 56rem) {
+  .pn-planta-quadra:only-child {
+    grid-template-columns: 26rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+    max-width: none;
+  }
+
+  .pn-planta-quadra:only-child .pn-planta-desenho {
+    grid-row: span 2;
+  }
+}
+
+/* Celular e tablet em pé: uma quadra por linha, com o desenho à esquerda. */
+@media (max-width: 55.99rem) {
+  .pn-abertura:has(+ .pn-corpo > .pn-planta) {
+    padding-bottom: 1.875rem;
+  }
+
+  .pn-planta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .pn-planta-quadra {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.125rem 1rem;
+    max-width: none;
+    padding-block: 1rem;
+    border-top: 1px solid var(--borda);
+  }
+
+  .pn-planta-quadra:first-child {
+    padding-top: 0.25rem;
+    border-top: 0;
+  }
+
+  .pn-planta-desenho {
+    grid-row: span 2;
+  }
+
+  .pn-planta h2 {
+    font-size: 1.1875rem;
+  }
+
+  .pn-planta-dados {
+    font-size: 0.875rem;
+  }
+}
+
 /* ---------- Arena ---------- */
 
 /* No computador o "Sair" fica no topo. */
@@ -1988,5 +2117,10 @@ a.pn-reserva:hover {
     display: block;
     min-height: 0;
     padding: 0;
+  }
+
+  /* A faixa fica fora do papel: não há por onde subir. */
+  .pn-painel {
+    margin-top: 0;
   }
 }

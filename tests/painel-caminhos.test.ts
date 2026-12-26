@@ -21,10 +21,13 @@ test("salvar a arena recarrega o painel inteiro: os campos e o nome no topo most
 });
 
 // A Agenda virou a tela de abertura: é o que a arena nova vê primeiro.
-test.each([
-  ["app/painel/page.tsx", ['titulo="Nenhuma quadra cadastrada"', "A Strukti cadastra as quadras da sua arena."]],
-  ["app/painel/quadras/page.tsx", ["Nenhuma quadra cadastrada. A Strukti cadastra as quadras da sua arena."]],
-])("%s, sem quadra, diz quem cadastra", (tela, textos) => {
-  const fonte = readFileSync(tela, "utf8");
-  for (const texto of textos) expect(fonte).toContain(texto);
+test("a Agenda, sem quadra, diz quem cadastra", () => {
+  const fonte = readFileSync("app/painel/page.tsx", "utf8");
+  for (const texto of ['titulo="Nenhuma quadra cadastrada"', "A Strukti cadastra as quadras da sua arena."]) expect(fonte).toContain(texto);
+});
+
+test("o QR fica na Arena, e todo o resto da tela fica fora do papel", () => {
+  expect(readFileSync("app/painel/quadras/page.tsx", "utf8")).not.toMatch(/Qr/);
+  const arena = readFileSync("app/painel/arena/page.tsx", "utf8").replace(/\s+/g, " ");
+  expect(arena).toMatch(/pn-corpo"> <div className="nao-imprimir">.* <\/div> <QrDaArena [^>]*\/> (\{\/\*[^*]*\*\/\} )?<form action=\{sairAction\} className="pn-sair nao-imprimir">((?!<\/form>).)*<\/form> <\/div> <\/main>/);
 });
