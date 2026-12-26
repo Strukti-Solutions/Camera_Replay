@@ -28,9 +28,12 @@ test("painel.css não alcança nenhuma outra tela: todo seletor passa por uma cl
 const regra = (seletor: string) =>
   [...CSS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter(([, s]) => s.split(",").some((x) => x.replace(/\s+/g, " ").trim() === seletor)).map(([, , r]) => r.replace(/\s+/g, " ").trim()).join(" ");
 
-test("nome de quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
-  for (const s of [".pn-corpo h3", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte"])
+test("nome de arena, quadra ou esporte comprido e sem espaço quebra em vez de alargar a página", () => {
+  for (const s of [".pn-corpo h3", ".pn-abertura-linha", ".pn-planta h2", ".pn-planta-dados", ".pn-esporte", ".pn-qr .folha-quadra"])
     expect(regra(s), s).toContain("overflow-wrap: anywhere");
+  // O da folha do QR quebra também no papel: a regra não pode ser só da tela.
+  const semTela = CSS.replace(/@media screen \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "");
+  expect(semTela).toMatch(/\.pn-qr \.folha-quadra \{\s*overflow-wrap: anywhere;/);
 });
 
 // A faixa de cima não vai para o papel; subindo como na tela, o painel começaria fora da folha.

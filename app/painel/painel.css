@@ -3356,6 +3356,11 @@ a.pn-reserva:hover {
   margin-top: 1.25rem;
 }
 
+/* Nome de arena comprido e sem espaço quebra dentro da folha, na tela e no papel. */
+.pn-qr .folha-quadra {
+  overflow-wrap: anywhere;
+}
+
 /* A folha na tela é uma miniatura. No papel ela tem o tamanho do globals.css. */
 @media screen {
   .pn-qr .folha-qr {
