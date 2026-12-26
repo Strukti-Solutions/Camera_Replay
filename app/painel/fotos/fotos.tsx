@@ -1,14 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
 import { Confirmar } from "@/app/painel/quadras/[id]/formularios";
-import { apagarFotoAction, capaFotoAction, enviarFotosAction, moverFotoAction, type EstadoFotos } from "./actions";
-import { reduzirFoto } from "./reduzir";
-
-// Copiados de app/lib (lá importam node:crypto e o banco, que não vêm para o navegador).
-const FOTO_MAX_BYTES = 2 * 1024 * 1024;
-const MSG_GRANDE = "Foto grande demais (máximo 2 MB).";
-const MSG_ENVIO_FALHOU = "Não foi possível enviar a foto. Tente de novo.";
+import { apagarFotoAction, capaFotoAction, enviarFotosAction, moverFotoAction } from "./actions";
+import { erroDoEnvio, textoDoEnvio, useEnvioDeFotos } from "./envio";
 
 type Props = {
   quadraId: string | null; // null = fotos da arena
@@ -32,64 +26,17 @@ const ACOES_DO_DONO: AcoesFotos = {
   enviar: enviarFotosAction, apagar: apagarFotoAction, mover: moverFotoAction, capa: capaFotoAction,
 };
 
-const INICIAL: EstadoFotos = { erro: null, enviadas: 0, versao: 0 };
-
 // Fotos do dono: grade com capa, mover, usar como capa e apagar; envio com a
 // foto reduzida no navegador. Sem JavaScript, o formulário envia o arquivo original.
 export function FotosDoDono({ quadraId, fotos, max, armazenamento, rotulo, admin }: Props) {
   const acoes = admin?.acoes ?? ACOES_DO_DONO;
   const arena = admin ? <input type="hidden" name="arenaId" value={admin.arenaId} /> : null;
   const srcFoto = (id: string) => (admin ? `/admin/fotos/${id}` : `/fotos/${id}`);
-  const [estado, acaoForm, pendenteForm] = useActionState(acoes.enviar, INICIAL);
-  const [montado, setMontado] = useState(false);
-  const [progresso, setProgresso] = useState<{ atual: number; total: number } | null>(null);
-  const [resultado, setResultado] = useState<{ erro: string | null; enviadas: number } | null>(null);
-  const campo = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setMontado(true), []);
-  useEffect(() => {
-    if (estado.versao > 0) setResultado({ erro: estado.erro, enviadas: estado.enviadas });
-  }, [estado]);
-
-  const cheio = fotos.length >= max;
-  const enviando = progresso !== null || pendenteForm;
-
-  // Com JavaScript: uma foto por vez, já reduzida, para mostrar o progresso.
-  async function enviarEscolhidas(arquivos: File[]) {
-    const vagas = Math.max(0, max - fotos.length);
-    const lote = arquivos.slice(0, vagas);
-    let enviadas = 0;
-    let erro: string | null = arquivos.length > vagas ? `Só cabem mais ${vagas} ${vagas === 1 ? "foto" : "fotos"}.` : null;
-    let versao = 0;
-    try {
-      for (const [i, arquivo] of lote.entries()) {
-        setProgresso({ atual: i + 1, total: lote.length });
-        const reduzida = await reduzirFoto(arquivo);
-        // Acima do limite nem sai do aparelho (o servidor recusaria o corpo inteiro).
-        if (reduzida.size > FOTO_MAX_BYTES) {
-          erro = MSG_GRANDE;
-          break;
-        }
-        const form = new FormData();
-        form.set("quadraId", quadraId ?? "");
-        if (admin) form.set("arenaId", admin.arenaId);
-        form.set("foto", reduzida, arquivo.name);
-        const r = await acoes.enviar({ ...INICIAL, versao: versao++ }, form);
-        if (r.erro) {
-          erro = r.erro;
-          break;
-        }
-        enviadas++;
-      }
-    } catch {
-      // Rede caiu ou o servidor recusou o pedido: a tela não pode ficar presa em "Enviando…".
-      erro = MSG_ENVIO_FALHOU;
-    } finally {
-      setProgresso(null);
-      setResultado({ erro, enviadas });
-      if (campo.current) campo.current.value = "";
-    }
-  }
+  const vagas = Math.max(0, max - fotos.length);
+  const { acaoForm, campo, montado, enviando, progresso, resultado, enviarEscolhidas } = useEnvioDeFotos({
+    quadraId, vagas, enviar: acoes.enviar, arenaId: admin?.arenaId,
+  });
+  const erro = erroDoEnvio(resultado);
 
   return (
     <div className="ft">
@@ -159,7 +106,7 @@ export function FotosDoDono({ quadraId, fotos, max, armazenamento, rotulo, admin
         <p className="suave" role="status">
           Armazenamento de fotos não configurado.
         </p>
-      ) : cheio ? (
+      ) : vagas === 0 ? (
         <p className="suave">Limite de fotos atingido.</p>
       ) : (
         <form
@@ -197,18 +144,11 @@ export function FotosDoDono({ quadraId, fotos, max, armazenamento, rotulo, admin
       )}
 
       <p className="ft-status" role="status" aria-live="polite">
-        {progresso
-          ? `Enviando ${progresso.atual} de ${progresso.total}…`
-          : resultado && !resultado.erro && resultado.enviadas > 0
-            ? resultado.enviadas === 1
-              ? "Foto enviada."
-              : `${resultado.enviadas} fotos enviadas.`
-            : null}
+        {textoDoEnvio(progresso, resultado)}
       </p>
-      {resultado?.erro && (
+      {erro && (
         <p className="erro-form" role="alert">
-          {resultado.enviadas > 0 && `${resultado.enviadas} enviada${resultado.enviadas === 1 ? "" : "s"}. `}
-          {resultado.erro}
+          {erro}
         </p>
       )}
     </div>

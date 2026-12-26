@@ -11,7 +11,7 @@ import { poolCompartilhado } from "@/app/lib/pool";
 import { criarR2, lerConfigR2 } from "@/app/lib/r2";
 import { textoCamera, textoVistoHa } from "@/app/painel/apresentacao";
 import type { Params } from "@/app/painel/agenda/url";
-import { FotosDoDono } from "@/app/painel/fotos/fotos";
+import { GaleriaDoDono } from "@/app/painel/fotos/galeria";
 import { exigirSessao } from "@/app/painel/sessao-atual";
 import { VideoClipe } from "@/app/a/[slug]/video-clipe";
 import { tipoDeQuadra } from "@/app/quadro-home";
@@ -72,17 +72,11 @@ export default async function PaginaQuadra({ params, searchParams }: Props) {
           reservasFuturas={reservasFuturas}
           diaInicial={lerSemana(semana, diaDaSemana(hojeLocal(agora)))}
         >
+          <div className="pn-duas">
+            <GaleriaDoDono quadraId={quadra.id} fotos={fotos} max={FOTOS_MAX_QUADRA} armazenamento={config !== null} rotulo="da quadra" />
+            <FormularioQuadra quadraId={quadra.id} nome={quadra.nome} esporte={quadra.esporte} />
+          </div>
           <div className="painel">
-            <section className="secao" aria-labelledby="titulo-fotos">
-              <h2 id="titulo-fotos">Fotos da quadra</h2>
-              <FotosDoDono quadraId={quadra.id} fotos={fotos} max={FOTOS_MAX_QUADRA} armazenamento={config !== null} rotulo="da quadra" />
-            </section>
-
-            <section className="secao" aria-labelledby="titulo-quadra">
-              <h2 id="titulo-quadra">Quadra</h2>
-              <FormularioQuadra quadraId={quadra.id} nome={quadra.nome} esporte={quadra.esporte} />
-            </section>
-
             <section className="secao" aria-labelledby="titulo-clipes">
               <div className="secao-cabeca">
                 <h2 id="titulo-clipes">Clipes</h2>

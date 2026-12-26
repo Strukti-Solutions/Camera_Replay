@@ -441,6 +441,7 @@ html:has(.pn-casca) {
 .pn-previa ul,
 .pn-achadas,
 .pn-aparelhos,
+.pn-fotos,
 .pn-semana-abas,
 .pn-semana-regua,
 .pn-semana-faixa {
@@ -2721,6 +2722,275 @@ a.pn-reserva:hover {
 @media (max-width: 22.49rem) {
   .pn-escolha-dias label {
     font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Uma quadra: fotos, nome e esporte ---------- */
+
+.pn-secao {
+  margin-top: 2.75rem;
+}
+
+.pn-secao h2 {
+  font-size: 1.375rem;
+}
+
+.pn-duas {
+  display: grid;
+  gap: 0 3rem;
+}
+
+.pn-conta {
+  color: var(--tinta-suave);
+}
+
+.pn-fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.pn-fotos li {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+
+.pn-foto,
+.pn-foto-nova {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--realce);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pn-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pn-foto small {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: var(--navy-950);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pn-foto[aria-pressed="true"] {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Marcada e em foco: o anel do foco fica por fora do da marca. */
+.pn-foto[aria-pressed="true"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--fundo), 0 0 0 5px var(--link);
+  outline-color: var(--foco);
+  outline-offset: 7px;
+}
+
+.pn-foto-nova {
+  display: grid;
+  place-content: center;
+  border: 1px dashed var(--borda-campo);
+  background: none;
+  color: var(--link);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pn-foto-nova:hover {
+  background: var(--realce);
+}
+
+.pn-foto-nova:has(:disabled) {
+  cursor: progress;
+}
+
+/* O campo de arquivo fica escondido dentro do quadro; o foco aparece no quadro. */
+.pn-foto-nova input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.pn-foto-nova:has(:focus-visible) {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.pn-fotos ~ .pn-dica:not(:empty),
+.pn-fotos ~ .erro-form {
+  margin-top: 0.75rem;
+}
+
+.pn-fotos ~ .pn-dica + .pn-dica {
+  margin-top: 0.25rem;
+}
+
+.pn-foto-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.pn-foto-acoes b {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.pn-foto-acoes .erro-form {
+  flex-basis: 100%;
+}
+
+.pn-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pn-ficha + .erro-form {
+  margin-top: 0.75rem;
+}
+
+.pn-ficha-salvar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.pn-ficha-salvar .pn-feito {
+  margin-top: 0;
+}
+
+@media (min-width: 56rem) {
+  .pn-duas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .pn-secao {
+    margin-top: 2.25rem;
+  }
+
+  .pn-fotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pn-foto-acoes .botao {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ---------- Pergunta antes do que não dá para desfazer ---------- */
+
+.pn-confirmar summary {
+  width: fit-content;
+  list-style: none;
+}
+
+.pn-confirmar summary::-webkit-details-marker {
+  display: none;
+}
+
+.pn-confirmar form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pn-confirmar form p {
+  flex-basis: 100%;
+}
+
+.pn-foto-acoes .pn-confirmar[open] {
+  flex-basis: 100%;
+}
+
+/* O erro de mudar a ordem não fica embaixo da pergunta de apagar. */
+.pn-foto-acoes .pn-confirmar[open] ~ .erro-form {
+  display: none;
+}
+
+/* A pergunta entra no lugar do botão. Só onde "Manter" funciona: sem JavaScript, e em navegador
+   antigo, quem fecha é o próprio botão. */
+.pn-manter {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .pn-confirmar[open] > summary {
+    display: none;
+  }
+
+  .pn-manter {
+    display: inline-flex;
+  }
+}
+
+/* Sem JavaScript: as ações embaixo de cada foto, e o campo de arquivo à vista, com o nome do
+   que foi escolhido. */
+@media (scripting: none) {
+  .pn-so-js {
+    display: none;
+  }
+
+  .pn-foto {
+    cursor: default;
+  }
+
+  .pn-fotos noscript {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .pn-fotos .botao {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
+
+  .pn-foto-nova {
+    gap: 0.5rem;
+    margin-bottom: 0.375rem;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+
+  .pn-foto-nova input {
+    position: static;
+    width: 100%;
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@media (scripting: none) and (max-width: 55.99rem) {
+  .pn-fotos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

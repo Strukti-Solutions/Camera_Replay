@@ -44,30 +44,30 @@ export async function apagarClipeAction(_estado: EstadoConfirmar, form: FormData
 
 // ---------- Quadra: nome e esporte ----------
 
-export type EstadoQuadra = { erro: string | null; ok: boolean };
+// `escrito` só vem quando recusa: o formulário volta com o que a pessoa escreveu.
+export type EstadoQuadra = { erro: string | null; ok: boolean; escrito: { nome: string; esporte: string } | null };
 
 export async function salvarQuadraAction(_estado: EstadoQuadra, form: FormData): Promise<EstadoQuadra> {
   const sessao = await exigirSessao();
   const quadraId = campo(form, "quadraId");
+  const escrito = { nome: campo(form, "nome"), esporte: campo(form, "esporte") };
   try {
-    const r = await salvarNomeEsporteQuadra(
-      poolCompartilhado(), sessao.arenaId, quadraId, campo(form, "nome"), campo(form, "esporte"),
-    );
+    const r = await salvarNomeEsporteQuadra(poolCompartilhado(), sessao.arenaId, quadraId, escrito.nome, escrito.esporte);
     if (!r.ok) {
       const erro = {
         nome: "O nome deve ter de 1 a 60 caracteres.",
         esporte: "Esporte com no máximo 40 caracteres.",
         quadra: "Quadra não encontrada.",
       }[r.erro];
-      return { erro, ok: false };
+      return { erro, ok: false, escrito };
     }
   } catch (e) {
-    return { erro: mensagemDoErro(e, "salvar quadra"), ok: false };
+    return { erro: mensagemDoErro(e, "salvar quadra"), ok: false, escrito };
   }
   revalidatePath("/painel");
   revalidatePath("/painel/quadras");
   revalidatePath("/painel/quadras/[id]", "page");
-  return { erro: null, ok: true };
+  return { erro: null, ok: true, escrito: null };
 }
 
 // ---------- Horários ----------
